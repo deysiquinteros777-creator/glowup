@@ -171,7 +171,7 @@ body{background:linear-gradient(180deg,#fbf8f6 0%,#f4eeea 100%) fixed}
 header h1{font-family:"New York","Iowan Old Style",ui-serif,Georgia,serif;font-weight:500}
 @media (min-width:900px){header h1{font-size:26px}}
 .brand,nav.tabs::before{font-family:"New York","Iowan Old Style",ui-serif,Georgia,serif;font-weight:600}
-.ribbon{background:var(--soft);color:var(--pri);font-size:11px;letter-spacing:2.5px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ribbon{background:var(--soft);color:var(--pri);font-size:13px;letter-spacing:.4px;font-style:italic;font-family:"New York","Iowan Old Style",ui-serif,Georgia,serif;padding:8px 0;border-bottom:1px solid var(--line)}
 body.lab .ribbon{background:#edf1f5}
 .mode{background:var(--soft);border-radius:999px}
 .mode button{border-radius:999px}
@@ -208,7 +208,7 @@ button{border-radius:12px}
   <div class="hrow"><div><h1 id="hello">Hola, Deysi</h1><div class="sub" id="sub"></div></div></div>
   <div class="mode"><button data-mode="personal" class="on">✦ Personal<span id="bp"></span></button><button data-mode="laboral">💼 Laboral<span id="bl"></span></button></div>
 </header>
-<div class="ribbon"><span>✦ SALUD &nbsp; ✦ DINERO &nbsp; ✦ DISCIPLINA &nbsp; ✦ CUERPO &nbsp; ✦ MENTE &nbsp; ✦ CARRERA &nbsp; ✦ ESTILO DE VIDA &nbsp; ✦ CUMPLO LO QUE PROMETO &nbsp; ✦ SALUD &nbsp; ✦ DINERO &nbsp; ✦ DISCIPLINA &nbsp; ✦ CUERPO &nbsp; ✦ MENTE &nbsp; ✦ CARRERA &nbsp; ✦ ESTILO DE VIDA &nbsp; ✦ CUMPLO LO QUE PROMETO &nbsp; </span></div>
+<div class="ribbon"><span id="ribbon"></span></div>
 <main id="app"></main>
 <button class="fab hidden" id="fab">+</button>
 <div class="toast" id="toast"></div>
@@ -226,7 +226,8 @@ const DEF={
   workTypes:['Llamar','Visitar','Cotizar','Enviar propuesta','Seguimiento','Reunión','Administrativo'],
   gastoCats:['Vivienda','Comida','Transporte','Servicios','Pago de deudas','Belleza','Salidas','Alcohol','Otros'],
   ingresoCats:['Sueldo','Comisiones','Extra'],
-  days:{},weeks:{},months:{},tasks:[],moves:[],debts:[],fixed:[],lastBackup:null
+  days:{},weeks:{},months:{},tasks:[],moves:[],debts:[],fixed:[],
+  frases:['Hoy elijo cumplir lo que me prometo','Soy constante, no perfecta','Cada pequeño paso cuenta','Me cuido porque me respeto','Mi disciplina es mi libertad','Decido con calma y con hechos','Merezco una vida ordenada y en paz','Hoy mi palabra vale','Mi cuerpo es mi aliado','Lidero mi vida con confianza','Mi dinero trabaja para mis metas','Soy una mujer que genera, cuida y crece','Lo que hago hoy construye a la CEO que seré','Brillo cuando me enfoco'],lastBackup:null
 };
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 for(const k in DEF){if(S[k]==null)S[k]=structuredClone(DEF[k])}
@@ -504,7 +505,7 @@ function vSugg(){const have=new Set(S.habits.map(h=>h.name.toLowerCase()));
   return `<div class="card"><h2>Hábitos sugeridos <small>toca para agregar</small></h2><div class="sugg">${Object.entries(SUGG).map(([g,L])=>`<small>${g}</small>${L.filter(([,n])=>!have.has(n.toLowerCase())).map(([i,n])=>`<button data-act="hadd" data-ic="${i}" data-n="${esc(n)}">＋ ${i} ${esc(n)}</button>`).join('')}`).join('')}</div>
   <p class="note" style="margin:12px 0 0">Recomendación: máximo 6–7 hábitos activos. Si agregas uno, pausa otro que ya cumplas sin esfuerzo.</p></div>`}
 function vListas(){return `${back('Editar listas')}<p class="note" style="margin-top:0">Pocos hábitos, bien cumplidos. "Pausa" oculta un hábito sin borrar su historial.</p>
-  ${editList('habits','Hábitos diarios',true)}${vSugg()}${editList('workTypes','Tipos de pendiente laboral')}${editList('persTypes','Tipos de tarea personal')}${editList('gastoCats','Categorías de gasto')}${editList('ingresoCats','Categorías de ingreso')}`}
+  ${editList('habits','Hábitos diarios',true)}${vSugg()}${editList('frases','Frases de la franja (motivación)')}${editList('workTypes','Tipos de pendiente laboral')}${editList('persTypes','Tipos de tarea personal')}${editList('gastoCats','Categorías de gasto')}${editList('ingresoCats','Categorías de ingreso')}`}
 function vAjustes(){const p='settings|';return `${back('Ajustes')}
   <div class="card"><h2>Mi nombre</h2>${inp(p+'nombre')}</div>
   <div class="card"><h2>Metas graduales de sueño</h2><p class="note">Ajusta 15 min por semana, no de golpe.</p><div class="row"><div><label class="f">Levantarme</label>${inp(p+'wakeGoal','time')}</div><div><label class="f">Dormir</label>${inp(p+'sleepGoal','time')}</div></div>
@@ -619,7 +620,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
    case 'hadd':S.habits.push({id:'h_'+uid(),ic:ds.ic,name:ds.n,on:true});save();toast('Hábito agregado ✓');break;
    case 'habon':S.habits[+ds.i].on=!S.habits[+ds.i].on;save();break;
    case 'ldel':if(!confirm('¿Eliminar este elemento de la lista?'))return;S[ds.l].splice(+ds.i,1);save();break;
-   case 'ladd':S[ds.l].push(ds.l==='habits'?{id:'h_'+uid(),ic:'⭐',name:'Nuevo hábito',on:true}:'Nuevo');save();break;
+   case 'ladd':S[ds.l].push(ds.l==='habits'?{id:'h_'+uid(),ic:'⭐',name:'Nuevo hábito',on:true}:ds.l==='frases'?'Nueva frase':'Nuevo');save();break;
    case 'rem':{window.open(new URL('rem-'+ds.v+'.ics',location.href).href,'_blank');return}
    case 'backup':backup();return;
    case 'restore':document.getElementById('file').click();return;
@@ -642,7 +643,10 @@ function toast(t){const el=document.getElementById('toast');el.textContent=t;el.
 function live(){const d=D(cur.tab==='alcohol'?cur.day:today());const sc=document.getElementById('sleepcalc');if(sc){const s=sleepHours(d);sc.textContent=s?`Dormiste ${s.toFixed(1)} h · meta: dormir ${S.settings.sleepGoal}, levantarte ${S.settings.wakeGoal}`:''}
   const ac=document.getElementById('alccalc');if(ac){const s=stdDrinks(d);ac.innerHTML=s?`≈ <b>${s.toFixed(1)} tragos estándar</b> (${(s*14).toFixed(0)} g de alcohol puro)`:''}}
 const TABS={personal:[['hoy','☀︎','Hoy'],['tareas','✓','Tareas'],['dinero','$','Dinero'],['alcohol','♡','Alcohol'],['mas','☰','Más']],laboral:[['lhoy','◉','Hoy'],['pend','☷','Pendientes'],['resumen','▦','Resumen'],['mas','☰','Más']]};
-function render(){const lab=cur.mode==='laboral';document.body.classList.toggle('lab',lab);
+function ribbon(){const el=document.getElementById('ribbon');if(!el)return;const L=(S.frases||[]).filter(x=>x&&x.trim());if(!L.length){el.innerHTML='';return}
+  const off=parse(today()).getDate()%L.length;const R=[...L.slice(off),...L.slice(0,off)];const t=R.map(f=>'✦ '+esc(f)).join(' &nbsp;&nbsp; ')+' &nbsp;&nbsp; ';
+  if(el.dataset.t!==t){el.dataset.t=t;el.innerHTML=t+t;el.style.animationDuration=Math.max(40,R.join('').length*0.22)+'s'}}
+function render(){ribbon();const lab=cur.mode==='laboral';document.body.classList.toggle('lab',lab);
   const V={hoy:pHoy,tareas:pTareas,dinero:pDinero,alcohol:pAlcohol,lhoy:lHoy,pend:lPend,resumen:lResumen,mas:vMas}[cur.tab];
   const app=document.getElementById('app');app.innerHTML=V();app.classList.toggle('wide',['tareas','pend'].includes(cur.tab)||(cur.tab==='mas'&&!['semana','tablero'].includes(cur.sub)));
   document.getElementById('tabs').innerHTML=TABS[cur.mode].map(([k,i,l])=>`<button data-tab="${k}" class="${cur.tab===k?'on':''}"><span>${i}</span>${l}</button>`).join('');
