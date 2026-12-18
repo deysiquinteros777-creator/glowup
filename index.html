@@ -245,6 +245,22 @@ button{border-radius:12px}
 .insp p{font-size:15px;line-height:1.55;margin:0 0 10px;color:#3a3134;position:relative;z-index:1}
 .iact{font-size:14px;color:var(--pri);position:relative;z-index:1}
 @media (min-width:900px){main>.insp{column-span:all}.iquote{font-size:26px}}
+
+/* ===== Pantallas grandes: aprovechar todo el ancho ===== */
+.toprow{display:block}
+@media (min-width:900px){main>.toprow{column-span:all;display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:14px}.toprow>.card{margin:0}}
+@media (min-width:1280px){
+ main{max-width:none;padding:26px 36px;columns:4 300px;column-gap:16px}
+ main.wide{max-width:none}
+ main>.toprow{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:stretch}
+ .toprow>.mentor{display:block}
+ .toprow>.mentor .msg{margin-bottom:16px}
+ .kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+ .avisos{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+ header{padding:18px 36px 14px}
+}
+main>.row{max-width:560px}
+@media (min-width:1900px){main{columns:5 300px}.habits{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -280,7 +296,8 @@ for(const k in DEF){if(S[k]==null)S[k]=structuredClone(DEF[k])}
 S.settings=Object.assign({},DEF.settings,S.settings);if(S.settings.ingresoMensual==null)S.settings.ingresoMensual='';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('⚠️ No se pudo guardar')}}
 const cap=v=>typeof v==='string'&&/^\s*\p{Ll}/u.test(v)?v.replace(/^(\s*)(\p{Ll})/u,(m,sp,c)=>sp+c.toLocaleUpperCase('es')):v;
-(function capAll(){const SKIP=['fixedId','cat','alc','kind','prio','repeat','area','id','date','due','time','dormi','desperte','alc_ini','alc_fin','created','doneAt'];
+(function fixMoment(){(S.tasks||[]).forEach(t=>{if(t.moment)t.moment=String(t.moment).toLowerCase()})})();
+(function capAll(){const SKIP=['fixedId','cat','moment','dur','alc','kind','prio','repeat','area','id','date','due','time','dormi','desperte','alc_ini','alc_fin','created','doneAt'];
   const fix=o=>{for(const k in o){if(SKIP.includes(k))continue;if(typeof o[k]==='string')o[k]=cap(o[k])}};
   Object.values(S.days).forEach(fix);Object.values(S.weeks).forEach(fix);S.tasks.forEach(fix);S.moves.forEach(fix);S.debts.forEach(fix);(S.fixed||[]).forEach(fix)})();
 save();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
@@ -521,7 +538,7 @@ function mentora(area){const T=today(),y=addDays(T,-1),L7=[...Array(7)].map((_,i
 /* ===== PERSONAL ===== */
 function pHoy(){const T=today(),p='days|'+T+'|',d=D(T),hp=habitPct(d),st=streak();const q=QUOTES[parse(T).getDate()%QUOTES.length];
   const hab=habitsOn().map(h=>`<button class="hab ${d[h.id]?'on':''}" data-act="hab" data-id="${h.id}"><span class="ic">${h.ic}</span>${esc(h.name)}</button>`).join('');
-  return `${inspCard()}${mentora('personal')}${avisos('personal')}
+  return `<div class="toprow">${inspCard()}${mentora('personal')}</div>${avisos('personal')}
   <div class="card"><div class="hero">${ring(hp)}<div class="t"><b>${st?`🔥 Racha de ${st} día${st>1?'s':''}`:'Empieza tu racha hoy'}</b>${habitsOn().filter(h=>d[h.id]).length} de ${habitsOn().length} hábitos cumplidos</div></div></div>
   <div class="card"><h2>Mi única prioridad de hoy</h2>${inp(p+'prioridad','text','Lo que sí o sí se hace hoy')}</div>
   <div class="card"><h2>Hábitos <small>toca para marcar</small></h2><div class="habits">${hab}</div></div>
