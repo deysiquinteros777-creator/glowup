@@ -261,12 +261,24 @@ button{border-radius:12px}
 }
 main>.row{max-width:560px}
 @media (min-width:1900px){main{columns:5 300px}.habits{grid-template-columns:repeat(3,1fr)}}
+
+.clock{font-family:"New York","Iowan Old Style",ui-serif,Georgia,serif;font-size:30px;font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.5px;line-height:1}
+.hrow{align-items:center}
+@media (min-width:900px){header{display:grid;grid-template-columns:1fr auto auto;align-items:center}header .hrow{display:contents}.clock{font-size:34px;margin-right:26px}}
+.hab .ic{color:var(--pri)}.hab .ic .si{display:block}
+.hab.on .ic{color:#fff}
+.edico{width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--pri);display:flex;align-items:center;justify-content:center;flex:none}
+.icosel{width:130px!important;flex:none;padding:9px 8px!important;font-size:14px!important}
+.sugg button .si{vertical-align:-3px;color:var(--pri)}
+.tsel{display:flex;align-items:center;gap:6px}.tsel select{flex:1;text-align:center;font-variant-numeric:tabular-nums;padding:11px 8px}.tsel span{color:var(--muted)}
+.hplus{margin-left:10px;width:30px;height:30px;padding:0;border-radius:50%;font-size:18px;line-height:1;background:var(--pri);color:#fff;border:0;flex:none}
+.foot{text-align:center;font-size:11px;color:#b9afaa;margin:26px 0 6px;column-span:all}.foot a{color:#b9afaa;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">Glow Up <i>✦</i></div>
-  <div class="hrow"><div><h1 id="hello">Hola, Deysi</h1><div class="sub" id="sub"></div></div></div>
+  <div class="hrow"><div><h1 id="hello">Hola, Deysi</h1><div class="sub" id="sub"></div></div><div class="clock" id="clock"></div></div>
   <div class="mode"><button data-mode="personal" class="on">✦ Personal<span id="bp"></span></button><button data-mode="laboral">💼 Laboral<span id="bl"></span></button></div>
 </header>
 <div class="ribbon"><span id="ribbon"></span></div>
@@ -371,7 +383,8 @@ function timerToggle(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;if(t.ti
   const r=running();if(r)timerStop(r);t.timerStart=Date.now();save();toast('▶︎ Temporizador iniciado')}
 function postpone(id,n){const t=S.tasks.find(x=>x.id===id);if(!t)return;const base=n===1?today():(t.due&&t.due>today()?t.due:today());t.due=addDays(base,n);t.postponed=(t.postponed||0)+1;save();
   toast(t.postponed>=3?`Pospuesta ${t.postponed} veces. ¿Qué te frena?`:'Movida a '+fmtS(t.due))}
-function tick(){document.querySelectorAll('[data-timer]').forEach(el=>{const t=S.tasks.find(x=>x.id===el.dataset.timer);if(t)el.textContent=hms(spentNow(t))});
+function tick(){const ck=document.getElementById('clock');if(ck){const n=new Date();const t=pad(n.getHours())+':'+pad(n.getMinutes());if(ck.textContent!==t)ck.textContent=t}
+  document.querySelectorAll('[data-timer]').forEach(el=>{const t=S.tasks.find(x=>x.id===el.dataset.timer);if(t)el.textContent=hms(spentNow(t))});
   const bar=document.getElementById('runbar'),r=running();if(!bar)return;if(!r){bar.classList.add('hidden');return}
   bar.classList.remove('hidden');bar.innerHTML=`<span>⏱ <b>${esc(r.title)}</b></span><span data-timer="${r.id}">${hms(spentNow(r))}</span><button data-act="ttimer" data-id="${r.id}">Detener</button>`}
 setInterval(tick,1000);
@@ -383,6 +396,42 @@ function weekView(area){const W=cur.week,days=[...Array(7)].map((_,i)=>addDays(W
     return `<div class="wday ${k===T?'today':''}"><div class="wh"><b>${DOW[parse(k).getDay()].slice(0,3)} ${fmt(k).slice(0,5)}</b><small>${dl.length} pend.${mins?' · '+minTxt(mins):''}${dd?' · '+dd+' ✓':''}</small></div>
     ${dl.length?dl.map(t=>`<div class="wt ${t.prio}" data-act="tedit" data-id="${t.id}">${t.moment?MOM[t.moment].split(' ')[0]+' ':''}${esc(t.title)}${t.time?`<small>${t.time}</small>`:''}</div>`).join(''):'<div class="wempty">Libre</div>'}
     <button class="wadd" data-act="wadd" data-v="${k}" data-area="${area}">+ Agregar</button></div>`}).join('')}</div>`}
+
+
+/* ===== Íconos de línea (profesionales) ===== */
+const ICO={
+ alarma:['Despertar','<circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4 3 6M19 4l2 2"/>'],
+ pesa:['Ejercicio','<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>'],
+ casa:['Casa','<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10M10 20v-5h4v5"/>'],
+ micro:['Canto','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'],
+ sincel:['Sin celular','<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M4 4l16 16"/>'],
+ brillo:['Piel / brillo','<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8L16.5 18.5l1.8-.7z"/>'],
+ agua:['Agua','<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/>'],
+ comida:['Comida','<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 3c-2 2-2 6 0 8v10"/>'],
+ libreta:['Registro','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/>'],
+ caminar:['Caminar','<circle cx="13" cy="4.5" r="1.6"/><path d="M11 21l2-6 3 3v3M13 15l-1-5 3 1 2 3M12 10l-3 2-1 3"/>'],
+ sol:['Sol','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
+ luna:['Dormir','<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'],
+ ropa:['Ropa','<path d="M8 3 3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/>'],
+ billetera:['Dinero','<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/>'],
+ bolsa:['Compras','<path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/>'],
+ respirar:['Respirar','<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>'],
+ pausa:['Pausa','<rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/>'],
+ corazon:['Gratitud','<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'],
+ telefono:['Llamadas','<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'],
+ libro:['Aprender','<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7h7"/>'],
+ peine:['Cabello','<rect x="4" y="8" width="16" height="4" rx="1"/><path d="M6 12v6M9 12v6M12 12v6M15 12v6M18 12v6"/>'],
+ check:['General','<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>']};
+const svgI=(k,sz=22)=>`<svg class="si" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${(ICO[k]||ICO.check)[1]}</svg>`;
+const ICO_ID={h_wake:'alarma',h_move:'pesa',h_home:'casa',h_joy:'micro',h_redes:'sincel',h_skin:'brillo'};
+const ICO_KW=[[/agua/i,'agua'],[/protector|solar/i,'sol'],[/prote[ií]na|comida|comer/i,'comida'],[/registr|consumo/i,'libreta'],[/camin|pasos/i,'caminar'],[/protector|solar/i,'sol'],[/desmaquill|piel/i,'brillo'],[/cabello|pelo/i,'peine'],[/cama|dormir|23:00/i,'luna'],[/celular|redes|pantalla/i,'sincel'],[/ropa/i,'ropa'],[/gasto|dinero|ahorr/i,'billetera'],[/compra/i,'bolsa'],[/respira|medita|escrib/i,'respirar'],[/pausa|enojo/i,'pausa'],[/agradez|gratitud/i,'corazon'],[/seguimiento|llama/i,'telefono'],[/aprend|leer|inglés|ingles|curso/i,'libro'],[/entren|bail|gym|ejerc/i,'pesa'],[/cant/i,'micro'],[/levant|despert/i,'alarma'],[/orden|casa|limpi/i,'casa']];
+function icoFor(h){if(h.ico&&ICO[h.ico])return h.ico;if(ICO_ID[h.id])return ICO_ID[h.id];const m=ICO_KW.find(([r])=>r.test(h.name||''));return m?m[1]:'check'}
+/* ===== Selector de hora 24 h ===== */
+function tsel(attr,key,val,live){const[hh,mm]=(val||'').split(':');const mins=[...Array(12)].map((_,i)=>pad(i*5));if(mm&&!mins.includes(mm))mins.push(mm),mins.sort();
+  return `<div class="tsel"><select ${attr}="${key}" data-part="h" ${live?'data-live':''}><option value="">--</option>${[...Array(24)].map((_,i)=>`<option ${hh===pad(i)?'selected':''}>${pad(i)}</option>`).join('')}</select><span>:</span><select ${attr}="${key}" data-part="m" ${live?'data-live':''}><option value="">--</option>${mins.map(x=>`<option ${mm===x?'selected':''}>${x}</option>`).join('')}</select></div>`}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.part)return;e.stopImmediatePropagation();const box=t.closest('.tsel'),[sh,sm]=box.querySelectorAll('select');let h=sh.value,m=sm.value;
+  if(t.dataset.part==='h'&&h&&!m){m='00';sm.value='00'}if(t.dataset.part==='m'&&m&&!h){h='00';sh.value='00'}const v=h?h+':'+(m||'00'):'';
+  if(t.dataset.tk){const[o,f]=getRef(t.dataset.tk);o[f]=v;save();live()}else if(t.dataset.td&&draft){draft[t.dataset.td]=v}},true);
 
 /* ===== Componentes ===== */
 function ring(p,size=74,txt){const r=size/2-7,c=2*Math.PI*r;return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8b9a9"/><stop offset="1" stop-color="#c97b63"/></linearGradient></defs><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#f1ebe7" stroke-width="7"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="url(#gg)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="54%" text-anchor="middle" style="font-size:19px;font-weight:600;fill:#1c1c1e;font-weight:600">${txt??Math.round(p*100)+'%'}</text></svg>`}
@@ -408,7 +457,7 @@ function avisos(area){const a=[];const T=today(),y=addDays(T,-1);
   if(td)a.push(['📌',`<b>${td}</b> para hoy.`]);
   if(area==='personal'){
     {const M=T.slice(0,7),dn=+T.slice(8);const pf=S.fixed.filter(f=>f.on!==false&&(+f.day||1)<=dn&&!fxDone(f,M));if(pf.length)a.push(['🧾',`Tienes <b>${pf.length} gasto(s) fijo(s)</b> de este mes sin registrar (${pf.map(f=>esc(f.name)).join(', ')}). Ve a Dinero.`])}
-    const bk=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;if(bk==null||bk>=7)a.push(['💾',bk==null?'Aún no tienes respaldo. Ve a Más → Respaldo.':`Último respaldo hace ${bk} días.`]);
+    const bk=null&&S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;if(false)a.push(['💾',bk==null?'Aún no tienes respaldo. Ve a Más → Respaldo.':`Último respaldo hace ${bk} días.`]);
     if(new Date().getDay()===0&&!S.weeks[monday(T)]?.q1)a.push(['🗓️','Hoy toca <b>revisión semanal</b> (Más → Semana).']);}
   return a.length?`<div class="avisos">${a.map(([i,t])=>`<div class="tip"><span>${i}</span><span>${t}</span></div>`).join('')}</div>`:''}
 
@@ -537,17 +586,18 @@ function mentora(area){const T=today(),y=addDays(T,-1),L7=[...Array(7)].map((_,i
 
 /* ===== PERSONAL ===== */
 function pHoy(){const T=today(),p='days|'+T+'|',d=D(T),hp=habitPct(d),st=streak();const q=QUOTES[parse(T).getDate()%QUOTES.length];
-  const hab=habitsOn().map(h=>`<button class="hab ${d[h.id]?'on':''}" data-act="hab" data-id="${h.id}"><span class="ic">${h.ic}</span>${esc(h.name)}</button>`).join('');
+  const hab=habitsOn().map(h=>`<button class="hab ${d[h.id]?'on':''}" data-act="hab" data-id="${h.id}"><span class="ic">${svgI(icoFor(h))}</span>${esc(h.name)}</button>`).join('');
   return `<div class="toprow">${inspCard()}${mentora('personal')}</div>${avisos('personal')}
   <div class="card"><div class="hero">${ring(hp)}<div class="t"><b>${st?`🔥 Racha de ${st} día${st>1?'s':''}`:'Empieza tu racha hoy'}</b>${habitsOn().filter(h=>d[h.id]).length} de ${habitsOn().length} hábitos cumplidos</div></div></div>
   <div class="card"><h2>Mi única prioridad de hoy</h2>${inp(p+'prioridad','text','Lo que sí o sí se hace hoy')}</div>
   <div class="card"><h2>Hábitos <small>toca para marcar</small></h2><div class="habits">${hab}</div></div>
-  <div class="card"><h2>Tareas personales <small>${tasks('personal','hoy').length} hoy${(()=>{const m=tasks('personal','hoy').reduce((a,t)=>a+(+t.dur||0),0);return m?' · '+minTxt(m):''})()}</small></h2>${taskList(tasks('personal','hoy').slice(0,6),'Sin tareas para hoy. Toca + para agregar.')}</div>
+  <div class="card"><h2>Tareas personales <small>${tasks('personal','hoy').length} hoy${(()=>{const m=tasks('personal','hoy').reduce((a,t)=>a+(+t.dur||0),0);return m?' · '+minTxt(m):''})()}</small><button class="hplus" data-act="newtask" title="Nueva tarea">+</button></h2>${taskList(tasks('personal','hoy').slice(0,6),'Sin tareas para hoy. Toca + para agregar.')}</div>
   <div class="card"><h2>Sueño y pantalla</h2>
-   <div class="row"><div><label class="f">Me dormí</label>${inp(p+'dormi','time','','data-live')}</div><div><label class="f">Me levanté</label>${inp(p+'desperte','time','','data-live')}</div></div>
+   <div class="row"><div><label class="f">Me dormí</label>${tsel('data-tk',p+'dormi',D(T).dormi,1)}</div><div><label class="f">Me levanté</label>${tsel('data-tk',p+'desperte',D(T).desperte,1)}</div></div>
    <label class="f">Minutos en redes / juegos (límite ${S.settings.redesMax})</label>${inp(p+'redes','number','0')}
    <div class="note" id="sleepcalc" style="margin-top:8px"></div></div>
-  <div class="card"><h2>Cierre del día · 2 min</h2>${area(p+'nota','¿Qué funcionó? ¿Qué corrijo mañana?')}</div>`}
+  <div class="card"><h2>Cierre del día · 2 min</h2>${area(p+'nota','¿Qué funcionó? ¿Qué corrijo mañana?')}</div>
+  <p class="foot">${(()=>{const bk=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;return bk==null?'Sin respaldo aún':bk===0?'Respaldo de hoy':'Último respaldo hace '+bk+' día'+(bk>1?'s':'')})()} · <a data-act="backup">respaldar</a></p>`}
 
 function pTareas(){const f=cur.tf;const F=[['hoy','Hoy'],['sem','📅 Semana'],['pend','Todas'],['prox','Próximas'],['venc','Vencidas'],['hech','Hechas']];
   return `<div class="chips" style="margin-bottom:12px">${F.map(([v,l])=>`<button class="chip ${f===v?'on':''}" data-set="tf" data-v="${v}">${l}${v==='venc'&&tasks('personal','venc').length?` (${tasks('personal','venc').length})`:''}</button>`).join('')}</div>
@@ -579,7 +629,7 @@ function pAlcohol(){const K=cur.day,p='days|'+K+'|',d=D(K),isT=K===today();const
    <div class="${d.alc==='si'?'':'hidden'}">
     <div class="row"><div><label class="f">Bebida</label>${inp(p+'alc_tipo','text','Aguardiente')}</div><div><label class="f">Graduación %</label>${inp(p+'alc_grad','number',S.settings.grad,'data-live')}</div></div>
     <div class="row"><div><label class="f">Tragos que tomé YO</label>${inp(p+'alc_n','number','0','data-live')}</div><div><label class="f">ml por trago</label>${inp(p+'alc_ml','number',S.settings.mlTrago,'data-live')}</div></div>
-    <div class="row"><div><label class="f">Desde</label>${inp(p+'alc_ini','time')}</div><div><label class="f">Hasta</label>${inp(p+'alc_fin','time')}</div></div>
+    <div class="row"><div><label class="f">Desde</label>${tsel('data-tk',p+'alc_ini',d.alc_ini)}</div><div><label class="f">Hasta</label>${tsel('data-tk',p+'alc_fin',d.alc_fin)}</div></div>
     <label class="f">Con quién / ocasión</label>${inp(p+'alc_con','text','Ej.: amigas, reunión')}
     <label class="f">¿Qué lo detonó? (opcional)</label>${inp(p+'alc_trig','text','Estrés, compromiso, aburrimiento…')}
     <label class="f">Al día siguiente: consecuencias</label>${area(p+'alc_cons','Sueño, ánimo, gastos, discusiones, temblor, sudoración…')}
@@ -647,7 +697,7 @@ function vTablero(){const n=cur.range,ds=[...Array(n)].map((_,i)=>addDays(today(
   <div class="card"><h2>Peso semanal (lb)</h2>${line(peso,'lb')}<p class="note">El peso es complementario: mira también fuerza y constancia.</p></div>`}
 
 function editList(key,title,withIcon){const L=S[key];return `<div class="card"><h2>${title}</h2>${L.map((it,i)=>withIcon?
-   `<div class="ed"><input type="text" class="ico" data-k="${key}|${i}|ic" value="${esc(it.ic)}"><input type="text" data-k="${key}|${i}|name" value="${esc(it.name)}"><button class="${it.on?'p':''}" data-act="habon" data-i="${i}">${it.on?'Activo':'Pausa'}</button><button class="danger" data-act="ldel" data-l="${key}" data-i="${i}">×</button></div>`:
+   `<div class="ed"><span class="edico">${svgI(icoFor(it),20)}</span><select class="icosel" data-k="${key}|${i}|ico">${Object.entries(ICO).map(([k,v])=>`<option value="${k}" ${icoFor(it)===k?'selected':''}>${v[0]}</option>`).join('')}</select><input type="text" data-k="${key}|${i}|name" value="${esc(it.name)}"><button class="${it.on?'p':''}" data-act="habon" data-i="${i}">${it.on?'Activo':'Pausa'}</button><button class="danger" data-act="ldel" data-l="${key}" data-i="${i}">×</button></div>`:
    `<div class="ed"><input type="text" data-k="${key}|${i}" value="${esc(it)}"><button class="danger" data-act="ldel" data-l="${key}" data-i="${i}">×</button></div>`).join('')}
    <button class="full" data-act="ladd" data-l="${key}">+ Agregar</button></div>`}
 
@@ -658,7 +708,7 @@ const SUGG={'Salud':[['💧','Tomé 2 litros de agua'],['🥗','Proteína en cad
  'Mente':[['🧘‍♀️','5 min de respiración o escribir'],['⏸️','Pausa antes de responder con enojo'],['🙏','3 cosas por las que agradezco']],
  'Carrera':[['📞','5 seguimientos comerciales'],['📚','20 min de aprender (IA, inglés)']]};
 function vSugg(){const have=new Set(S.habits.map(h=>h.name.toLowerCase()));
-  return `<div class="card"><h2>Hábitos sugeridos <small>toca para agregar</small></h2><div class="sugg">${Object.entries(SUGG).map(([g,L])=>`<small>${g}</small>${L.filter(([,n])=>!have.has(n.toLowerCase())).map(([i,n])=>`<button data-act="hadd" data-ic="${i}" data-n="${esc(n)}">＋ ${i} ${esc(n)}</button>`).join('')}`).join('')}</div>
+  return `<div class="card"><h2>Hábitos sugeridos <small>toca para agregar</small></h2><div class="sugg">${Object.entries(SUGG).map(([g,L])=>`<small>${g}</small>${L.filter(([,n])=>!have.has(n.toLowerCase())).map(([i,n])=>`<button data-act="hadd" data-ic="${i}" data-n="${esc(n)}">＋ ${svgI(icoFor({name:n}),15)} ${esc(n)}</button>`).join('')}`).join('')}</div>
   <p class="note" style="margin:12px 0 0">Recomendación: máximo 6–7 hábitos activos. Si agregas uno, pausa otro que ya cumplas sin esfuerzo.</p></div>`}
 function vListas(){return `${back('Editar listas')}<p class="note" style="margin-top:0">Pocos hábitos, bien cumplidos. "Pausa" oculta un hábito sin borrar su historial.</p>
   ${editList('habits','Hábitos diarios',true)}${vSugg()}${editList('frases','Frases de la franja (motivación)')}${editList('workTypes','Tipos de pendiente laboral')}${editList('persTypes','Tipos de tarea personal')}${editList('gastoCats','Categorías de gasto')}${editList('ingresoCats','Categorías de ingreso')}`}
@@ -687,7 +737,7 @@ function drawSheet(){if(!sheetKind)return;let h='';
     <label class="f">¿Qué hay que hacer?</label>${dinp('title','text',lab?'Ej.: Enviar propuesta 300 Mbps':'Ej.: Lavar y ordenar ropa')}
     <label class="f">Tipo</label>${chips('type',lab?S.workTypes:S.persTypes)}
     ${lab?`<label class="f">Cliente / empresa</label>${dinp('cliente','text','Opcional')}`:''}
-    <div class="row"><div><label class="f">Fecha</label>${dinp('due','date')}</div><div><label class="f">Hora</label>${dinp('time','time')}</div></div>
+    <div class="row"><div><label class="f">Fecha</label>${dinp('due','date')}</div><div><label class="f">Hora</label>${tsel('data-td','time',draft.time)}</div></div>
     <label class="f">Momento del día</label>${chips('moment',[['mañana','☀️ Mañana'],['tarde','🌤️ Tarde'],['noche','🌙 Noche']])}
     <label class="f">Duración estimada</label>${chips('dur',[['10','10 min'],['15','15 min'],['20','20 min'],['30','30 min'],['45','45 min'],['60','1 h'],['90','1 h 30'],['120','2 h']])}
     <label class="f">Prioridad</label>${chips('prio',[['alta','🔴 Alta'],['media','🟡 Media'],['baja','⚪ Baja']])}
