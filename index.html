@@ -273,6 +273,15 @@ main>.row{max-width:560px}
 .tsel{display:flex;align-items:center;gap:6px}.tsel select{flex:1;text-align:center;font-variant-numeric:tabular-nums;padding:11px 8px}.tsel span{color:var(--muted)}
 .hplus{margin-left:10px;width:30px;height:30px;padding:0;border-radius:50%;font-size:18px;line-height:1;background:var(--pri);color:#fff;border:0;flex:none}
 .foot{text-align:center;font-size:11px;color:#b9afaa;margin:26px 0 6px;column-span:all}.foot a{color:#b9afaa;text-decoration:underline;cursor:pointer}
+
+.ido{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid #f0ddd4;position:relative;z-index:1}
+.ido>button{padding:10px 16px;border-radius:999px;font-size:14px}
+.iquick{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.iquick button{padding:6px 11px;font-size:12px;border-radius:999px;border:1px solid #ead6cc;background:rgba(255,255,255,.7);color:var(--muted);font-weight:500}
+.iquick button:hover{color:var(--pri);border-color:var(--pri)}
+.pulse{animation:pl 1.6s ease}
+@keyframes pl{0%,100%{box-shadow:0 0 0 0 rgba(201,123,99,0)}30%{box-shadow:0 0 0 6px rgba(201,123,99,.35)}}
+@media (max-width:899px){.iquick{margin-left:0}.ido>button{width:100%}}
 </style>
 </head>
 <body>
@@ -521,13 +530,130 @@ const ARTS=[
  ['Carrera','El dinero está en el seguimiento','La mayoría de ventas no se cierran en el primer contacto. Quien hace seguimiento ordenado gana a quien solo tiene buen discurso. Tu carisma abre puertas; el seguimiento las cierra.','Haz hoy 5 seguimientos y súmalos en Laboral.'],
  ['Carrera','Escucha más de lo que hablas','En una negociación, la persona que hace buenas preguntas entiende qué valora el cliente. Pregunta, escucha y luego propone.','En tu próxima reunión, haz 3 preguntas antes de presentar.'],
  ['Hogar','La regla del minuto','Si algo toma menos de un minuto —colgar la ropa, lavar un vaso—, hazlo ya. Pequeñas acciones evitan que el desorden se acumule.','Aplica la regla del minuto 5 veces hoy.'],
- ['Estilo de vida','Agenda lo que te hace feliz','Cantar, bailar o salir con personas que suman no debería quedar para "cuando haya tiempo". Lo que se agenda, sucede.','Pon en Tareas un momento esta semana para cantar o bailar.']
+ ['Estilo de vida','Agenda lo que te hace feliz','Cantar, bailar o salir con personas que suman no debería quedar para "cuando haya tiempo". Lo que se agenda, sucede.','Pon en Tareas un momento esta semana para cantar o bailar.'],
+ ['Hábitos','Apila tus hábitos','Un hábito nuevo se pega mejor si lo unes a uno que ya haces. "Después de lavarme los dientes, me pongo protector solar." El hábito viejo se vuelve el recordatorio del nuevo.','Escribe: "Después de ___, voy a ___".'],
+ ['Hábitos','Celebra lo pequeño','El cerebro repite lo que se siente bien. Celebrar un hábito cumplido, aunque sea con un "¡bien!" en voz baja, lo refuerza. Marcarlo en la app también es una pequeña victoria.','Marca hoy cada hábito apenas lo cumplas.'],
+ ['Hábitos','Identidad antes que metas','"Quiero bajar de peso" es una meta; "soy una mujer que se cuida" es una identidad. Cada acción pequeña es un voto por la persona que quieres ser.','Termina la frase: "Hoy actué como una mujer que…".'],
+ ['Hábitos','Menos hábitos, mejor cumplidos','Diez hábitos a medias cansan; cinco cumplidos transforman. Si un hábito ya sale solo, retíralo de la lista y deja espacio a uno nuevo.','Revisa tus hábitos y pausa uno que ya no necesites medir.'],
+ ['Disciplina','La motivación llega después','No esperes ganas para empezar: las ganas suelen aparecer cuando ya estás en movimiento. Empieza 5 minutos y decide después si sigues.','Empieza 5 minutos esa tarea que estás evitando.'],
+ ['Disciplina','Prepara tu mañana desde la noche','Las mañanas fáciles se preparan la noche anterior: ropa lista, bolso listo, prioridad escrita. Menos decisiones al despertar, más energía para lo importante.','Deja lista tu ropa y tu prioridad de mañana.'],
+ ['Disciplina','Límites a las redes','Las redes están diseñadas para que no te detengas. Poner un tiempo diario y sacar las apps de la pantalla principal reduce el uso sin depender solo de la fuerza de voluntad.','Mueve TikTok y Facebook fuera de tu pantalla de inicio.'],
+ ['Disciplina','Haz lo difícil primero','La energía y la concentración suelen ser mayores al inicio del día. Si haces primero lo más difícil, el resto del día se siente ligero.','Agenda tu tarea más difícil en la mañana.'],
+ ['Productividad','Agrupa tareas parecidas','Cambiar de una cosa a otra cuesta energía. Junta llamadas con llamadas, correos con correos y trámites con trámites.','Agenda un bloque solo para llamadas.'],
+ ['Productividad','Una lista para sacar todo de la cabeza','La mente no es buena guardando pendientes: se preocupa por ellos. Anotarlos libera espacio mental y baja la ansiedad.','Pasa a Tareas todo lo que tienes en la cabeza.'],
+ ['Productividad','Divide lo grande','Una tarea grande paraliza; un paso pequeño invita a empezar. Divide todo en pasos de 10 a 20 minutos.','Abre una tarea grande y divídela en pasos.'],
+ ['Productividad','Revisión semanal','Quince minutos a la semana para revisar qué cumpliste y qué sigue evitan semanas perdidas. Es el hábito que sostiene a todos los demás.','Agenda tu revisión del domingo.'],
+ ['Dinero','Sabe a dónde va tu dinero','No puedes mejorar lo que no ves. Registrar cada gasto durante un mes suele revelar fugas pequeñas que suman mucho.','Anota hoy todos tus gastos del día.'],
+ ['Dinero','Fondo de emergencia','Un colchón para imprevistos evita endeudarte cuando algo falla. Empieza con una meta pequeña, como un mes de gastos fijos, y crece desde ahí.','Crea tu ahorro de emergencia como gasto fijo.'],
+ ['Dinero','Gastos hormiga','Un café, un antojo, una entrega a domicilio: pequeños gastos diarios que al mes pueden ser grandes. No se trata de prohibirlos, sino de elegirlos a conciencia.','Ponte un tope semanal para antojos.'],
+ ['Dinero','No financies estilo de vida','Usar deuda para gastos del día a día hace que pagues más por lo mismo. La deuda debería ser excepción, no herramienta para llegar a fin de mes.','Revisa si alguna deuda fue para gastos del día a día.'],
+ ['Dinero','Facturación no es ganancia','En un negocio, lo que entra no es lo que ganas. Resta costos, gastos e impuestos: lo que queda es tu utilidad real. Valida eso antes de invertir.','Anota una idea de negocio y estima su margen.'],
+ ['Mente','Hechos vs. interpretaciones','"No me respondió" es un hecho; "no le importo" es una interpretación. Separar ambas cosas evita sufrir por historias que tu mente inventa.','Hoy separa un hecho de tu interpretación.'],
+ ['Mente','Límites con cariño','Decir "no puedo esta vez" no te hace mala persona. Los límites claros cuidan tus relaciones porque evitan el resentimiento.','Practica un "no, gracias" esta semana.'],
+ ['Mente','El rechazo no define tu valor','En ventas y en la vida, un "no" es información, no un juicio sobre quién eres. Los mejores también escuchan muchos "no".','Escribe qué aprendiste del último "no" que recibiste.'],
+ ['Mente','Escribe para ordenar','Escribir lo que piensas durante 5 minutos ordena las ideas y baja el sobrepensamiento. No tiene que ser bonito; solo honesto.','Usa el cierre del día para escribir 5 minutos.'],
+ ['Mente','Independencia afectiva','Las relaciones sanas suman, pero tu bienestar no debería depender de la atención de otra persona. Cultiva cosas que te llenen solo a ti.','Agenda una actividad solo para ti.'],
+ ['Cuerpo','Camina más','Caminar es simple, gratis y suma mucho a tu salud y energía. Llamadas caminando o estacionarte más lejos cuentan.','Haz tu próxima llamada caminando.'],
+ ['Cuerpo','Postura de poder','Hombros atrás, cuello largo, pecho abierto: una buena postura se ve elegante y ayuda a la espalda. Fortalecer espalda y glúteos la sostiene.','Agrega ejercicios de espalda a tu rutina.'],
+ ['Cuerpo','Hidratación','Muchas veces confundimos sed con hambre o cansancio. Tener una botella a la vista facilita tomar agua durante el día.','Deja una botella de agua en tu escritorio.'],
+ ['Cuerpo','Baila: también es ejercicio','El baile mueve todo el cuerpo, mejora el ánimo y no se siente como obligación. Si no te gusta correr, bailar es una gran opción.','Agenda 20 minutos de baile.'],
+ ['Descanso','Pantallas fuera antes de dormir','La luz y el contenido de las pantallas mantienen al cerebro activo. Dejar el celular 30 minutos antes de dormir mejora el descanso.','Pon el celular a cargar fuera del cuarto.'],
+ ['Descanso','Rutina para apagar el día','Repetir los mismos pasos cada noche —ducha, piel, lectura— le avisa al cuerpo que es hora de dormir.','Define tu rutina de 3 pasos para la noche.'],
+ ['Imagen','Tu estilo, tu firma','Una imagen elegante no necesita mucha ropa, sino prendas que combinen y te queden bien. Menos piezas, mejor elegidas.','Separa la ropa que ya no usas o no te queda.'],
+ ['Imagen','Cuida tus manos y uñas','Las manos se ven en cada reunión y apretón de manos. Uñas limpias y cortas o bien cuidadas comunican orden.','Agenda 15 minutos para uñas esta semana.'],
+ ['Imagen','Maquillaje en 10 minutos','Una rutina corta y repetible ahorra tiempo cada mañana: base ligera, cejas, máscara y labios. Lo demás, para ocasiones especiales.','Arma tu rutina rápida de 5 pasos.'],
+ ['Liderazgo','Comunica con claridad','Una idea clara en pocas palabras convence más que un discurso largo. Primero la conclusión, luego el porqué.','En tu próximo mensaje, pon la conclusión al inicio.'],
+ ['Liderazgo','Pide retroalimentación','Preguntar "¿qué puedo hacer mejor?" muestra seguridad, no debilidad, y acelera tu crecimiento.','Pide retroalimentación a alguien esta semana.'],
+ ['Carrera','Registra cada cliente','Lo que no se anota se olvida. Un registro simple de cada contacto y su próximo paso evita perder oportunidades.','Registra hoy en Bitrix24 tus contactos pendientes.'],
+ ['Carrera','Prepara cada visita','Diez minutos investigando a la empresa antes de visitarla cambian la conversación: llegas con preguntas, no con un discurso genérico.','Agenda 10 minutos de preparación antes de tu próxima visita.'],
+ ['Carrera','Haz networking con intención','Conocer personas es fácil; mantener la relación es lo que trae oportunidades. Un mensaje de seguimiento después de conocer a alguien hace la diferencia.','Escríbele hoy a un contacto que conociste hace poco.'],
+ ['Hogar','Un espacio a la vez','Ordenar toda la casa abruma; ordenar un cajón no. Termina un espacio pequeño antes de pasar al siguiente.','Ordena solo un cajón hoy.'],
+ ['Hogar','Ropa: ciclo completo','La ropa se acumula cuando se lava pero no se dobla o guarda. Termina el ciclo completo el mismo día.','Lava, seca, dobla y guarda una carga hoy.'],
+ ['Estilo de vida','Rodéate de quien te impulsa','Las personas con las que pasas tiempo influyen en tus hábitos. Busca más momentos con quienes te inspiran a crecer.','Agenda un café con alguien que te inspire.'],
+ ['Estilo de vida','Crea, no solo consumas','Pasar de ver contenido a crearlo cambia tu energía. Cantar, grabar un video o escribir te pone en modo creadora.','Agenda 30 minutos para crear contenido.']
 ];
+
+/* Acción de cada artículo: [texto del botón, tipo, datos] */
+const ART_DO={
+ 'Apila tus hábitos':['Crear un hábito apilado','habit',{name:'Después de lavarme los dientes: protector solar',ico:'sol'}],
+ 'Celebra lo pequeño':['Marcar mis hábitos de hoy','go',{sel:'.habits'}],
+ 'Identidad antes que metas':['Escribir en mi cierre del día','focus',{sel:'[data-k$="|nota"]'}],
+ 'Menos hábitos, mejor cumplidos':['Revisar mis hábitos','sub',{sub:'listas'}],
+ 'La motivación llega después':['Iniciar 5 minutos ahora','timer',{title:'Empezar 5 minutos',dur:'10'}],
+ 'Prepara tu mañana desde la noche':['Agregar hábito: ropa lista','habit',{name:'Ropa del día siguiente lista',ico:'ropa'}],
+ 'Límites a las redes':['Ajustar mi límite de redes','sub',{sub:'ajustes'}],
+ 'Haz lo difícil primero':['Agendar mi tarea difícil en la mañana','task',{title:'Tarea difícil: ',moment:'mañana',time:'08:30',dur:'45',dueIn:1,type:'Personal'}],
+ 'Agrupa tareas parecidas':['Agendar un bloque de llamadas','ltask',{title:'Bloque de llamadas',type:'Llamar',dur:'45',moment:'mañana'}],
+ 'Una lista para sacar todo de la cabeza':['Agregar tareas ahora','task',{title:'',type:'Personal'}],
+ 'Divide lo grande':['Ver mis tareas','tab',{tab:'tareas'}],
+ 'Revisión semanal':['Agendar mi revisión del domingo','task',{title:'Revisión semanal Glow Up',repeat:'semanal',time:'19:00',dur:'15',nextDow:0,type:'Personal'}],
+ 'Sabe a dónde va tu dinero':['Anotar mis gastos de hoy','gasto',{}],
+ 'Fondo de emergencia':['Crear mi ahorro de emergencia','fixed',{name:'Fondo de emergencia',cat:'Otros',day:1}],
+ 'Gastos hormiga':['Ver en qué se va mi dinero','tab',{tab:'dinero'}],
+ 'No financies estilo de vida':['Revisar mis deudas','debt',{}],
+ 'Facturación no es ganancia':['Anotar mi idea de negocio','task',{title:'Idea de negocio: estimar costos, precio y margen',dur:'30',dueIn:3,type:'Finanzas'}],
+ 'Hechos vs. interpretaciones':['Escribir en mi cierre del día','focus',{sel:'[data-k$="|nota"]'}],
+ 'Límites con cariño':['Agregar hábito: pausa antes de responder','habit',{name:'Pausa antes de responder con enojo',ico:'pausa'}],
+ 'El rechazo no define tu valor':['Escribir en mi cierre del día','focus',{sel:'[data-k$="|nota"]'}],
+ 'Escribe para ordenar':['Agregar hábito: 5 min de escribir','habit',{name:'5 min de respiración o escribir',ico:'respirar'}],
+ 'Independencia afectiva':['Agendar algo solo para mí','task',{title:'Tiempo para mí: ',dueIn:2,moment:'tarde',dur:'60',type:'Personal'}],
+ 'Camina más':['Agregar hábito: 8.000 pasos','habit',{name:'Caminé 8.000 pasos',ico:'caminar'}],
+ 'Postura de poder':['Agendar ejercicios de espalda','task',{title:'Ejercicios de espalda y postura',repeat:'semanal',dur:'20',type:'Salud'}],
+ 'Hidratación':['Agregar hábito: 2 litros de agua','habit',{name:'Tomé 2 litros de agua',ico:'agua'}],
+ 'Baila: también es ejercicio':['Agendar 20 minutos de baile','task',{title:'Bailar 20 minutos',dur:'20',moment:'noche',type:'Salud'}],
+ 'Pantallas fuera antes de dormir':['Agregar hábito: sin celular antes de dormir','habit',{name:'Sin celular 30 min antes de dormir',ico:'sincel'}],
+ 'Rutina para apagar el día':['Agregar hábito: rutina de noche','habit',{name:'Rutina de noche (3 pasos)',ico:'luna'}],
+ 'Tu estilo, tu firma':['Agendar ordenar mi clóset','task',{title:'Separar ropa que no uso o no me queda',dur:'45',dueIn:2,type:'Casa'}],
+ 'Cuida tus manos y uñas':['Agendar cuidado de uñas','task',{title:'Cuidado de manos y uñas',dur:'15',dueIn:3,type:'Belleza'}],
+ 'Maquillaje en 10 minutos':['Anotar mi rutina rápida','task',{title:'Definir mi rutina de maquillaje de 10 min',dur:'15',type:'Belleza'}],
+ 'Comunica con claridad':['Escribir mi foco laboral','ltask',{title:'Preparar mensaje claro para: ',type:'Seguimiento',dur:'10'}],
+ 'Pide retroalimentación':['Agendar pedir retroalimentación','ltask',{title:'Pedir retroalimentación a: ',type:'Reunión',dueIn:3,dur:'15'}],
+ 'Registra cada cliente':['Agendar actualizar Bitrix24','ltask',{title:'Actualizar contactos en Bitrix24',type:'Administrativo',dur:'30'}],
+ 'Prepara cada visita':['Agendar preparación de visita','ltask',{title:'Preparar visita a: ',type:'Visitar',dur:'10',moment:'mañana'}],
+ 'Haz networking con intención':['Agendar mensaje de seguimiento','ltask',{title:'Escribir a contacto nuevo: ',type:'Seguimiento',dur:'10'}],
+ 'Un espacio a la vez':['Agendar ordenar un cajón','task',{title:'Ordenar un cajón',dur:'15',type:'Casa'}],
+ 'Ropa: ciclo completo':['Agendar ciclo de ropa','task',{title:'Lavar, secar, doblar y guardar ropa',dur:'90',type:'Casa',subs:[{t:'Lavar',ok:false},{t:'Secar',ok:false},{t:'Doblar',ok:false},{t:'Guardar',ok:false}]}],
+ 'Rodéate de quien te impulsa':['Agendar un café inspirador','task',{title:'Café con: ',dueIn:5,moment:'tarde',dur:'60',type:'Personal'}],
+ 'Crea, no solo consumas':['Agendar 30 min para crear contenido','task',{title:'Crear contenido (canto, video o texto)',dur:'30',moment:'noche',dueIn:1,type:'Personal'}],
+
+ 'La regla de los 2 minutos':['Crear una tarea de 2 minutos','task',{title:'Empezar (versión de 2 minutos)',dur:'10',type:'Personal'}],
+ 'Nunca falles dos veces':['Marcar mis hábitos de hoy','go',{tab:'hoy',sel:'.habits'}],
+ 'Diseña tu entorno':['Agregar hábito: celular fuera del cuarto','habit',{name:'Celular fuera del cuarto al dormir',ico:'sincel'}],
+ 'Una sola prioridad':['Escribir mi prioridad ahora','focus',{sel:'[data-k$="|prioridad"]'}],
+ 'Bloques de enfoque':['Iniciar un bloque de 25 min','timer',{title:'Bloque de enfoque',dur:'30'}],
+ 'Págate primero':['Agregar mi ahorro como gasto fijo','fixed',{name:'Ahorro',cat:'Otros',day:1}],
+ 'La regla de las 48 horas':['Recordarme revisar una compra en 2 días','task',{title:'Revisar si de verdad necesito: ',dueIn:2,type:'Finanzas'}],
+ 'Ataca una deuda a la vez':['Revisar mis deudas','debt',{}],
+ 'Nombra la emoción':['Agregar hábito: pausa antes de responder','habit',{name:'Pausa antes de responder con enojo',ico:'pausa'}],
+ 'La pausa de 90 segundos':['Agregar hábito: 5 min de respiración','habit',{name:'5 min de respiración o escribir',ico:'respirar'}],
+ 'Pedir disculpas es liderazgo':['Agendar una conversación pendiente','task',{title:'Conversación para reparar con: ',dueIn:3,type:'Personal'}],
+ 'Fuerza antes que báscula':['Agendar fuerza 3 veces por semana','task',{title:'Entrenamiento de fuerza',dur:'60',repeat:'semanal',moment:'tarde',type:'Salud'}],
+ 'Proteína en cada comida':['Agregar hábito: proteína en cada comida','habit',{name:'Proteína en cada comida',ico:'comida'}],
+ 'Tu hora de dormir decide tu mañana':['Agregar hábito: en cama antes de las 23:00','habit',{name:'En cama antes de las 23:00',ico:'luna'}],
+ 'Rutina simple, piel constante':['Agregar hábito: protector solar','habit',{name:'Protector solar en la mañana',ico:'sol'}],
+ 'Cumple pequeñas promesas':['Escribir mi prioridad ahora','focus',{sel:'[data-k$="|prioridad"]'}],
+ 'El dinero está en el seguimiento':['Agendar mis seguimientos de hoy','ltask',{title:'Seguimientos del día (5 clientes)',type:'Seguimiento',dur:'45',moment:'mañana'}],
+ 'Escucha más de lo que hablas':['Preparar 3 preguntas para mi próxima reunión','ltask',{title:'Preparar 3 preguntas para la reunión con: ',type:'Reunión',dur:'15'}],
+ 'La regla del minuto':['Agregar hábito: regla del minuto','habit',{name:'Regla del minuto (5 veces)',ico:'casa'}],
+ 'Agenda lo que te hace feliz':['Agendar un momento para cantar o bailar','task',{title:'Cantar o bailar por gusto',dur:'30',moment:'noche',dueIn:2,type:'Personal'}]};
+function artDo(title){const a=ART_DO[title];if(!a)return;const[,k,d]=a;
+  if(k==='habit'){if(S.habits.some(h=>h.name.toLowerCase()===d.name.toLowerCase()&&h.on)){toast('Ya tienes ese hábito ✓');return}
+    const act=habitsOn().length;if(act>=7&&!confirm(`Ya tienes ${act} hábitos activos. Te recomiendo pausar uno antes. ¿Agregar igual?`))return;
+    const ex=S.habits.find(h=>h.name.toLowerCase()===d.name.toLowerCase());if(ex)ex.on=true;else S.habits.push({id:'h_'+uid(),name:d.name,ico:d.ico,on:true});save();render();toast('Hábito agregado ✓ Míralo en Hábitos');return}
+  if(k==='sub'){cur.tab='mas';cur.sub=d.sub;window.scrollTo(0,0);render();return}
+  if(k==='tab'){cur.tab=d.tab;cur.sub=null;window.scrollTo(0,0);render();return}
+  if(k==='gasto'){addedNow=[];openSheet('move',{kind:'gasto',amount:'',cat:'',date:today(),note:''});return}
+  if(k==='task'||k==='ltask'){const area=k==='ltask'?'laboral':'personal';const x=Object.assign({},d);if(x.dueIn){x.due=addDays(today(),x.dueIn);delete x.dueIn}if(x.nextDow!=null){let dd=today();while(parse(dd).getDay()!==x.nextDow)dd=addDays(dd,1);x.due=dd;delete x.nextDow}if(x.subs)x.subs=structuredClone(x.subs);newTask(area,x);setTimeout(()=>{const t=document.querySelector('.sheet [data-d=title]');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}},250);return}
+  if(k==='timer'){const t={id:uid(),area:'personal',title:d.title,type:'Personal',due:today(),time:'',prio:'media',repeat:'no',notes:'',done:false,moment:'',dur:d.dur,subs:[],created:today()};S.tasks.push(t);save();timerToggle(t.id);render();return}
+  if(k==='fixed'){cur.tab='dinero';render();openSheet('fixed',{name:d.name,amount:'',day:d.day||1,cat:d.cat,on:true});return}
+  if(k==='debt'){cur.tab='dinero';render();if(!S.debts.length)openSheet('debt',{name:'',saldo:'',cuota:'',tasa:''});else setTimeout(()=>{const c=[...document.querySelectorAll('.card h2')].find(h=>/Deudas/.test(h.textContent));c&&c.scrollIntoView({behavior:'smooth',block:'center'})},100);return}
+  if(k==='focus'||k==='go'){const el=document.querySelector(d.sel);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});if(k==='focus')setTimeout(()=>el.focus(),350);else{el.classList.add('pulse');setTimeout(()=>el.classList.remove('pulse'),1600)}}}}
 let artOff=0;
 function inspCard(){const T=today(),n=ARTS.length,base=Math.floor(parse(T).getTime()/864e5);const i=((base+artOff)%n+n)%n;const [cat,ti,tx,ac]=ARTS[i];
   const F=(S.frases||[]).filter(Boolean);const fr=F.length?F[((base+artOff)%F.length+F.length)%F.length]:'';
   return `<div class="card insp"><div class="ihead"><span class="icat">✦ Inspiración del día · ${cat}</span><span class="inav"><button data-act="art" data-v="-1">‹</button><button data-act="art" data-v="1">›</button></span></div>
-   ${fr?`<div class="iquote">“${esc(fr)}”</div>`:''}<h3>${ti}</h3><p>${tx}</p><div class="iact">→ ${ac}</div></div>`}
+   ${fr?`<div class="iquote">“${esc(fr)}”</div>`:''}<h3>${ti}</h3><p>${tx}</p><div class="iact">→ ${ac}</div>
+   <div class="ido">${ART_DO[ti]?`<button class="p" data-act="artdo" data-t="${esc(ti)}">${ART_DO[ti][0]}</button>`:''}<span class="iquick"><button data-act="q_hab">+ Hábito</button><button data-act="q_task">+ Tarea con hora</button><button data-act="q_gasto">+ Gasto</button><button data-act="q_deuda">+ Deuda</button></span></div></div>`}
 
 /* ===== Gastos fijos ===== */
 const fxDate=(M,day)=>{const[y,m]=M.split('-').map(Number);const last=new Date(y,m,0).getDate();return M+'-'+pad(Math.min(Math.max(1,+day||1),last))};
@@ -811,6 +937,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
   else if(ds.mo){const[y,m]=cur.month.split('-').map(Number);const d=new Date(y,m-1+(+ds.mo),1);cur.month=d.getFullYear()+'-'+pad(d.getMonth()+1)}
   else switch(ds.act){
    case 'art':artOff+=+ds.v;break;
+   case 'artdo':artDo(ds.t);return;
+   case 'q_hab':cur.tab='mas';cur.sub='listas';window.scrollTo(0,0);break;
+   case 'q_task':newTask('personal',{time:'09:00'});return;
+   case 'q_gasto':addedNow=[];openSheet('move',{kind:'gasto',amount:'',cat:'',date:today(),note:''});return;
+   case 'q_deuda':cur.tab='dinero';render();openSheet('debt',{name:'',saldo:'',cuota:'',tasa:''});return;
    case 'hab':{const[o]=getRef('days|'+today()+'|x');o[ds.id]=!o[ds.id];save();if(o[ds.id]&&habitPct(o)===1)toast('🔥 ¡Todos tus hábitos de hoy!');break}
    case 'alc':{const[o]=getRef('days|'+cur.day+'|alc');o.alc=ds.v;save();break}
    case 'seg':{const[o]=getRef('days|'+today()+'|seg');o.seg=Math.max(0,(num(o.seg)||0)+(+ds.v));save();break}
