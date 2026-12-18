@@ -312,6 +312,26 @@ main>.row{max-width:560px}
  main.hoy{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"top top top top" "av av av av" "hero prio prio close" "hab hab task sleep" "foot foot foot foot"}
  main.hoy .a-hab .habits{grid-template-columns:repeat(4,1fr)}
 }
+
+.prom .hab.pick{opacity:.55}.prom .hab.pick.on{opacity:1;background:#fff;border:1.5px solid var(--pri);box-shadow:0 0 0 3px var(--soft)}
+.prom .hab.pick.on .ic{background:var(--soft);color:var(--pri);box-shadow:none}
+.prom .hab.pick.on::after{content:"✦";background:var(--pri)}
+.seal{margin-top:14px;border-radius:999px}.seal:disabled{opacity:.4}
+.lnk{border:0;background:none;color:var(--muted);font-size:12px;padding:2px 6px;text-decoration:underline;font-weight:400}
+.card h2 .lnk{margin-left:8px}
+.pbar{height:6px;background:var(--bg);border-radius:999px;overflow:hidden;margin:-4px 0 14px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#e8b9a9,var(--pri));transition:width .4s}
+.hab.missed{opacity:.5;border-style:dashed}
+.review{margin-top:14px;padding:12px;border-radius:14px;background:var(--soft)}
+.rvt{font-family:"New York","Iowan Old Style",ui-serif,Georgia,serif;font-size:16px;margin-bottom:8px}
+.rvrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #eedcd3;font-size:14px}.rvrow:last-child{border-bottom:0}
+.rvrow .si{vertical-align:-4px;color:var(--pri)}
+.rvb{display:flex;gap:6px;align-items:center}.rvb button{padding:5px 11px;font-size:13px;border-radius:999px}.rvb .ok{background:var(--pri);color:#fff;border-color:var(--pri)}
+.rvm{font-size:12px;color:var(--bad)}
+.rvwhy{width:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.rvwhy .chip{font-size:12px;padding:5px 10px}
+.pclose{margin-top:12px;font-size:14px;text-align:center;color:var(--ink)}.pclose b{color:var(--pri)}
+.extras{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.extras small{width:100%;font-size:11px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.xchip{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:400}.xchip .si{vertical-align:-3px}
+.xchip.on{background:var(--soft);color:var(--pri);border-color:#e8c9bd}
 </style>
 </head>
 <body>
@@ -393,11 +413,14 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.k&&(t.type=
 /* ===== Cálculos ===== */
 const D=k=>S.days[k]||{};
 const habitsOn=()=>S.habits.filter(h=>h.on);
-function habitPct(d){const hs=habitsOn();if(!hs.length)return 0;return hs.filter(h=>d[h.id]).length/hs.length}
+function promList(d){return (d&&d.sealed&&Array.isArray(d.promised))?d.promised.filter(id=>S.habits.some(h=>h.id===id)):null}
+function habitPct(d){const pl=promList(d);if(pl){if(!pl.length)return 0;return pl.filter(id=>d[id]).length/pl.length}const hs=habitsOn();if(!hs.length)return 0;return hs.filter(h=>d[h.id]).length/hs.length}
+const REASONS=['Sin tiempo','Lo olvidé','Sin ganas','Imprevisto'];
 const hasData=d=>d&&Object.keys(d).some(k=>d[k]!==''&&d[k]!==false&&d[k]!=null);
 function sleepHours(d){if(!d.dormi||!d.desperte)return null;const[a,b]=d.dormi.split(':').map(Number),[c,e]=d.desperte.split(':').map(Number);let m=(c*60+e)-(a*60+b);if(m<=0)m+=1440;return m/60}
 function stdDrinks(d){if(!d||d.alc!=='si')return 0;const n=num(d.alc_n),ml=num(d.alc_ml)??S.settings.mlTrago,g=num(d.alc_grad)??S.settings.grad;return n==null?0:n*ml*(g/100)*0.789/14}
-function streak(){let s=0,k=today();if(!habitsOn().some(h=>D(k)[h.id]))k=addDays(k,-1);while(habitsOn().some(h=>D(k)[h.id])){s++;k=addDays(k,-1)}return s}
+function dayOk(d){const pl=promList(d);return pl?(pl.length>0&&habitPct(d)>=.8):habitsOn().some(h=>d[h.id])}
+function streak(){let s=0,k=today();if(!dayOk(D(k)))k=addDays(k,-1);while(dayOk(D(k))){s++;k=addDays(k,-1)}return s}
 const isOver=t=>!t.done&&t.due&&t.due<today();
 const isToday=t=>!t.done&&t.due===today();
 function tasks(area,f){const T=today();let L=S.tasks.filter(t=>t.area===area);
@@ -748,7 +771,12 @@ function mentora(area){const T=today(),y=addDays(T,-1),L7=[...Array(7)].map((_,i
     const ovP=S.tasks.filter(t=>t.area==='personal'&&isOver(t)).length;if(ovP>=3)add(5,'Orden',`Acumulas ${ovP} tareas personales vencidas. Estás postergando, no organizando.`,'Elige una, hazla en 15 minutos, y reprograma o borra el resto.');
     {const pp=S.tasks.filter(t=>t.area==='personal'&&!t.done&&(t.postponed||0)>=3).sort((a,b)=>b.postponed-a.postponed)[0];if(pp)add(2,'Excusas',`Pospusiste "${esc(pp.title)}" ${pp.postponed} veces. Eso ya no es falta de tiempo: estás evitando algo.`,'Hazla hoy solo 10 minutos con el temporizador, o bórrala si ya no importa.')}
     const st=streak();if(st>=3)add(9,'Reconocimiento',`Racha de ${st} días seguidos. Eso es disciplina real, no motivación.`,'',true);
-    if(habitPct(D(T))===1)add(8,'Reconocimiento','Cumpliste todos tus hábitos hoy. Así se ve una mujer que cumple lo que promete.','',true);
+    if(promList(D(T))&&habitPct(D(T))===1)add(8,'Reconocimiento','Cumpliste toda tu promesa de hoy. Así se ve una mujer que cumple lo que promete.','',true);
+    if(!D(T).sealed&&h>=9)add(3,'Promesa','Aún no sellas tu promesa de hoy. Sin compromiso claro, el día se va solo.','Elige en Hábitos lo que te prometes hoy y séllalo.');
+    {const ps=P7.map(k=>D(k)).filter(x=>promList(x));if(ps.length>=3){const avgP=ps.reduce((a,x)=>a+promList(x).length,0)/ps.length,avgC=ps.reduce((a,x)=>a+habitPct(x),0)/ps.length;
+      if(avgC<.6)add(2,'Tu palabra',`Esta semana cumpliste el ${Math.round(avgC*100)}% de lo que prometiste (${avgP.toFixed(1)} hábitos por día). Prometes más de lo que cumples.`,`Mañana promete ${Math.max(2,Math.floor(avgP*avgC))} y cúmplelos todos.`);
+      else if(avgC>=.9)add(8,'Reconocimiento',`Cumpliste el ${Math.round(avgC*100)}% de tus promesas esta semana. Tu palabra vale.`,'',true);
+      const rs={};ps.forEach(x=>Object.entries(x.miss||{}).forEach(([k,v])=>{if(k!=='_ask')rs[v]=(rs[v]||0)+1}));const top=Object.entries(rs).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>=3)add(3,'Excusas',`Tu razón más repetida para no cumplir es "${top[0]}" (${top[1]} veces esta semana).`,top[0]==='Lo olvidé'?'Pon una alarma o apila el hábito con algo que ya haces.':top[0]==='Sin tiempo'?'Agenda el hábito con hora en Tareas.':top[0]==='Sin ganas'?'Haz la versión de 2 minutos: empezar es lo que cuenta.':'Ten un plan B corto para días con imprevistos.')}}
   }else{
     const ovL=S.tasks.filter(t=>t.area==='laboral'&&isOver(t));
     if(ovL.length)add(1,'Clientes',`Tienes ${ovL.length} pendiente(s) vencido(s)${ovL[0].cliente?', empezando por '+ovL[0].cliente:''}. Un seguimiento hoy vale más que una propuesta perfecta mañana.`,'Cierra el más antiguo antes de las 11:00.');
@@ -764,13 +792,33 @@ function mentora(area){const T=today(),y=addDays(T,-1),L7=[...Array(7)].map((_,i
   if(!L.length){if(area==='salud')return '';L=[{tag:'Hoy',txt:QUOTES[parse(T).getDate()%QUOTES.length],doit:'',good:true}]}
   return `<div class="card mentor"><div class="who">✦ Tu mentora dice</div>${L.map(m=>`<p class="msg ${m.good?'good':''}"><span class="tag">${m.tag}</span>${m.txt}${m.doit?`<span class="do">→ ${m.doit}</span>`:''}</p>`).join('')}</div>`}
 
+
+/* ===== Promesa del día ===== */
+function habCard(T,d){const H=habitsOn(),h=new Date().getHours();
+  const hb=(x,cls,act)=>`<button class="hab ${cls}" data-act="${act}" data-id="${x.id}"><span class="ic">${svgI(icoFor(x))}</span>${esc(x.name)}</button>`;
+  if(!d.sealed){let sel=Array.isArray(d.promised)?d.promised:null;if(!sel){const y=D(addDays(T,-1));sel=(y.promised||[]).filter(id=>H.some(x=>x.id===id))}
+    return `<div class="card a-hab prom"><h2>Hoy me prometo <small>${sel.length} elegidos</small></h2><p class="note" style="margin:-4px 0 12px">Toca los hábitos que te comprometes a cumplir hoy. Mejor pocos y cumplidos.</p>
+     <div class="habits">${H.map(x=>hb(x,sel.includes(x.id)?'pick on':'pick','hpick')).join('')}</div>
+     <button class="p full seal" data-act="hseal" ${sel.length?'':'disabled'}>Sellar mi promesa ✦ ${sel.length?'('+sel.length+')':''}</button></div>`}
+  const pl=promList(d),done=pl.filter(id=>d[id]),pend=pl.filter(id=>!d[id]),miss=d.miss||{};const extra=H.filter(x=>!pl.includes(x.id));
+  const night=h>=19,pct=pl.length?Math.round(done.length/pl.length*100):0;
+  const rev=night&&pend.length?`<div class="review"><div class="rvt">🌙 ¿Cumpliste tu palabra?</div>${pend.map(id=>{const x=S.habits.find(z=>z.id===id);const m=miss[id];return `<div class="rvrow"><span>${svgI(icoFor(x),18)} ${esc(x.name)}</span>
+     <span class="rvb">${m?`<span class="rvm">✗ ${esc(m)}</span><button class="lnk" data-act="hundo" data-id="${id}">cambiar</button>`:`<button class="ok" data-act="hdid" data-id="${id}">✓ Lo hice</button><button data-act="hnot" data-id="${id}">✗ No</button>`}</span>
+     ${miss['_ask']===id?`<div class="rvwhy">${REASONS.map(r=>`<button class="chip" data-act="hwhy" data-id="${id}" data-v="${r}">${r}</button>`).join('')}</div>`:''}</div>`}).join('')}</div>`:'';
+  const closed=night&&!pend.filter(id=>!miss[id]).length&&pl.length;
+  return `<div class="card a-hab prom sealed"><h2>Mi promesa de hoy <small>${done.length} de ${pl.length}</small><button class="lnk" data-act="hedit">editar</button></h2>
+   <div class="pbar"><i style="width:${pct}%"></i></div>
+   <div class="habits">${pl.map(id=>{const x=S.habits.find(z=>z.id===id);return hb(x,(d[id]?'on':'')+(miss[id]&&!d[id]?' missed':''),'hab')}).join('')}</div>
+   ${rev}${closed?`<div class="pclose">Palabra cumplida hoy: <b>${pct}%</b>${pct===100?' ✦ Cumpliste todo lo que prometiste.':pct>=80?' · Muy bien.':' · Mañana promete menos y cúmplelo todo.'}</div>`:''}
+   ${extra.length?`<div class="extras"><small>Extras (no cuentan)</small>${extra.map(x=>`<button class="xchip ${d[x.id]?'on':''}" data-act="hab" data-id="${x.id}">${svgI(icoFor(x),14)} ${esc(x.name)}</button>`).join('')}</div>`:''}</div>`}
+
 /* ===== PERSONAL ===== */
 function pHoy(){const T=today(),p='days|'+T+'|',d=D(T),hp=habitPct(d),st=streak();const q=QUOTES[parse(T).getDate()%QUOTES.length];
   const hab=habitsOn().map(h=>`<button class="hab ${d[h.id]?'on':''}" data-act="hab" data-id="${h.id}"><span class="ic">${svgI(icoFor(h))}</span>${esc(h.name)}</button>`).join('');
   return `<div class="toprow">${inspCard()}${mentora('personal')}</div>${avisos('personal')}
-  <div class="card a-hero"><div class="hero">${ring(hp)}<div class="t"><b>${st?`🔥 Racha de ${st} día${st>1?'s':''}`:'Empieza tu racha hoy'}</b>${habitsOn().filter(h=>d[h.id]).length} de ${habitsOn().length} hábitos cumplidos</div></div></div>
+  <div class="card a-hero"><div class="hero">${ring(hp)}<div class="t"><b>${st?`🔥 ${st} día${st>1?'s':''} cumpliendo tu palabra`:'Empieza tu racha hoy'}</b>${promList(d)?`Palabra cumplida: ${promList(d).filter(id=>d[id]).length} de ${promList(d).length}`:'Sella tu promesa de hoy en Hábitos'}</div></div></div>
   <div class="card a-prio"><h2>Mi única prioridad de hoy</h2>${inp(p+'prioridad','text','Lo que sí o sí se hace hoy')}</div>
-  <div class="card a-hab"><h2>Hábitos <small>toca para marcar</small></h2><div class="habits">${hab}</div></div>
+  ${habCard(T,d)}
   <div class="card a-task"><h2>Tareas personales <small>${tasks('personal','hoy').length} hoy${(()=>{const m=tasks('personal','hoy').reduce((a,t)=>a+(+t.dur||0),0);return m?' · '+minTxt(m):''})()}</small><button class="hplus" data-act="newtask" title="Nueva tarea">+</button></h2>${taskList(tasks('personal','hoy').slice(0,6),'Sin tareas para hoy. Toca + para agregar.')}</div>
   <div class="card a-sleep"><h2>Sueño y pantalla</h2>
    <div class="row"><div><label class="f">Me dormí</label>${tsel('data-tk',p+'dormi',D(T).dormi,1)}</div><div><label class="f">Me levanté</label>${tsel('data-tk',p+'desperte',D(T).desperte,1)}</div></div>
@@ -869,11 +917,11 @@ function vTablero(){const n=cur.range,ds=[...Array(n)].map((_,i)=>addDays(today(
   const pt=S.tasks.filter(t=>t.area==='personal'),lt=S.tasks.filter(t=>t.area==='laboral');const dn=L=>L.filter(t=>t.done&&ds.includes((t.doneAt||'').slice(0,10))).length;
   const peso=Object.keys(S.weeks).sort().slice(-12).map(w=>[fmt(w).slice(0,5),num(S.weeks[w].peso)]);
   return `${back('Tablero')}<div class="chips" style="margin-bottom:12px">${[7,30,90].map(r=>`<button class="chip ${n===r?'on':''}" data-set="range" data-v="${r}">${r} días</button>`).join('')}</div>
-  <div class="kpis"><div class="kpi"><div class="v">${reg}/${n}</div><div class="l">Días registrados</div></div><div class="kpi"><div class="v">${reg?Math.round(hab/reg*100):0}%</div><div class="l">Hábitos cumplidos</div></div>
+  <div class="kpis"><div class="kpi"><div class="v">${reg}/${n}</div><div class="l">Días registrados</div></div><div class="kpi"><div class="v">${(()=>{const ps=ds.map(k=>D(k)).filter(x=>promList(x));return ps.length?Math.round(ps.reduce((a,x)=>a+habitPct(x),0)/ps.length*100)+'%':'—'})()}</div><div class="l">Palabra cumplida (promedio)</div></div><div class="kpi"><div class="v" style="font-size:18px">${(()=>{const rs={};ds.forEach(k=>Object.entries(D(k).miss||{}).forEach(([a,v])=>{if(a!=='_ask')rs[v]=(rs[v]||0)+1}));const t=Object.entries(rs).sort((a,b)=>b[1]-a[1])[0];return t?esc(t[0])+' ('+t[1]+')':'—'})()}</div><div class="l">Excusa más frecuente</div></div>
   <div class="kpi"><div class="v">${alc}</div><div class="l">Días con consumo · ${std.toFixed(1)} tragos est.</div></div><div class="kpi"><div class="v">${sN?(slp/sN).toFixed(1):'—'} h</div><div class="l">Sueño promedio</div></div>
   <div class="kpi"><div class="v">${rN?Math.round(red/rN):'—'}</div><div class="l">Min/día en redes</div></div><div class="kpi"><div class="v">${money(gas)}</div><div class="l">Gastos registrados</div></div>
   <div class="kpi"><div class="v">${dn(pt)}</div><div class="l">Tareas personales hechas</div></div><div class="kpi"><div class="v">${dn(lt)} · ${seg}</div><div class="l">Pendientes laborales · seguimientos</div></div></div>
-  <div class="card"><h2>Hábitos por día</h2>${bars(ds.slice(-14).map(k=>[parse(k).getDate(),Math.round(habitPct(D(k))*100)]),'#c97b63')}</div>
+  <div class="card"><h2>Palabra cumplida por día (%)</h2>${bars(ds.slice(-14).map(k=>[parse(k).getDate(),Math.round(habitPct(D(k))*100)]),'#c97b63')}</div>
   <div class="card"><h2>Peso semanal (lb)</h2>${line(peso,'lb')}<p class="note">El peso es complementario: mira también fuerza y constancia.</p></div>`}
 
 function editList(key,title,withIcon){const L=S[key];return `<div class="card"><h2>${title}</h2>${L.map((it,i)=>withIcon?
@@ -999,7 +1047,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
    case 'q_task':newTask('personal',{time:'09:00'});return;
    case 'q_gasto':addedNow=[];openSheet('move',{kind:'gasto',amount:'',cat:'',date:today(),note:''});return;
    case 'q_deuda':cur.tab='dinero';render();openSheet('debt',{name:'',saldo:'',cuota:'',tasa:''});return;
-   case 'hab':{const[o]=getRef('days|'+today()+'|x');o[ds.id]=!o[ds.id];save();if(o[ds.id]&&habitPct(o)===1)toast('🔥 ¡Todos tus hábitos de hoy!');break}
+   case 'hpick':{const T=today(),[o]=getRef('days|'+T+'|x');if(!Array.isArray(o.promised)){const y=D(addDays(T,-1));o.promised=(y.promised||[]).filter(id=>habitsOn().some(x=>x.id===id))}const i=o.promised.indexOf(ds.id);if(i>=0)o.promised.splice(i,1);else o.promised.push(ds.id);save();break}
+   case 'hseal':{const[o]=getRef('days|'+today()+'|x');if(!Array.isArray(o.promised)||!o.promised.length){const y=D(addDays(today(),-1));o.promised=(y.promised||[]).slice()}if(!o.promised.length)return;o.sealed=true;o.sealedAt=new Date().toISOString();save();toast(o.promised.length>5?'Promesa sellada ✦ Son muchos: cuídalos.':'Promesa sellada ✦');break}
+   case 'hedit':{const[o]=getRef('days|'+today()+'|x');o.sealed=false;save();break}
+   case 'hdid':{const[o]=getRef('days|'+today()+'|x');o[ds.id]=true;if(o.miss){delete o.miss[ds.id];delete o.miss._ask}save();break}
+   case 'hnot':{const[o]=getRef('days|'+today()+'|x');o.miss=o.miss||{};o.miss._ask=ds.id;save();break}
+   case 'hwhy':{const[o]=getRef('days|'+today()+'|x');o.miss=o.miss||{};o.miss[ds.id]=ds.v;delete o.miss._ask;save();break}
+   case 'hundo':{const[o]=getRef('days|'+today()+'|x');if(o.miss)delete o.miss[ds.id];save();break}
+   case 'hab':{const[o]=getRef('days|'+today()+'|x');o[ds.id]=!o[ds.id];if(o.miss&&o[ds.id])delete o.miss[ds.id];save();if(o[ds.id]&&promList(o)&&promList(o).includes(ds.id)&&habitPct(o)===1)toast('✦ ¡Cumpliste toda tu promesa de hoy!');break}
    case 'alc':{const[o]=getRef('days|'+cur.day+'|alc');o.alc=ds.v;save();break}
    case 'seg':{const[o]=getRef('days|'+today()+'|seg');o.seg=Math.max(0,(num(o.seg)||0)+(+ds.v));save();break}
    case 'tdone':toggleTask(ds.id);break;
