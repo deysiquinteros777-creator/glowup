@@ -234,6 +234,17 @@ button{border-radius:12px}
 .alertbox{text-align:center}.alertbox .aic{font-size:42px}.alertbox h3{margin-top:4px}.alertbox p{font-size:15px;line-height:1.5}
 .alertbox.bad h3{color:var(--bad)}.alertbox.warn h3{color:#b7791f}
 .arow{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px;text-align:left}.arow b{font-weight:500}.arow.tot{border-bottom:0;font-size:16px}
+
+.insp{background:linear-gradient(135deg,#fffaf7 0%,#f9ece5 100%);border:1px solid #f0ddd4;position:relative;overflow:hidden}
+.insp::after{content:"";position:absolute;right:-60px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(201,123,99,.18),transparent 70%)}
+.ihead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.icat{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--pri);font-weight:600}
+.inav{display:flex;flex:none;gap:4px}.ihead{gap:10px}.inav button{margin:0!important;padding:4px 11px;border-radius:999px;font-size:15px;margin-left:4px;background:#fff}
+.iquote{font-family:"New York","Iowan Old Style",ui-serif,Georgia,serif;font-style:italic;font-size:22px;line-height:1.35;color:var(--ink);margin:4px 0 14px}
+.insp h3{font-family:"New York","Iowan Old Style",ui-serif,Georgia,serif;font-weight:500;font-size:18px;margin:0 0 6px;color:var(--pri)}
+.insp p{font-size:15px;line-height:1.55;margin:0 0 10px;color:#3a3134;position:relative;z-index:1}
+.iact{font-size:14px;color:var(--pri);position:relative;z-index:1}
+@media (min-width:900px){main>.insp{column-span:all}.iquote{font-size:26px}}
 </style>
 </head>
 <body>
@@ -422,6 +433,36 @@ function budgetCard(M){const b=budget(M);
    ${b.pctComp>.5?`<p class="note" style="margin:6px 0 0;color:var(--bad)">Tus fijos y deudas se comen más de la mitad de tu ingreso. Antes de una deuda nueva, baja esa cifra.</p>`:''}</div>`}
 function moneyAlert(kind,info){sheetKind='alert';draft={kind,...info};drawSheet()}
 
+
+/* ===== Inspiración del día: mini artículos ===== */
+const ARTS=[
+ ['Hábitos','La regla de los 2 minutos','Cuando un hábito cuesta, el problema suele ser empezar. Reduce la acción a algo que tome 2 minutos: ponerte las zapatillas, abrir la app, sacar la ropa. Empezar pequeño hace que mañana vuelvas a empezar.','Elige un hábito de hoy y haz solo su versión de 2 minutos.'],
+ ['Hábitos','Nunca falles dos veces','Un día malo no rompe un hábito; dos seguidos empiezan a crear otro. La constancia no es no fallar nunca, es volver rápido. Si ayer no pudiste, hoy cuenta doble.','Si ayer fallaste un hábito, hazlo hoy aunque sea en versión mínima.'],
+ ['Disciplina','Diseña tu entorno','La fuerza de voluntad se agota; el entorno trabaja por ti todo el día. Deja a la vista lo que quieres hacer y esconde lo que te distrae. El celular lejos de la cama vale más que mil promesas.','Esta noche deja el celular cargando fuera de tu cuarto.'],
+ ['Disciplina','Una sola prioridad','Cuando todo es urgente, nada avanza. Las personas productivas no hacen más cosas: hacen primero la que más mueve su vida. Lo demás se acomoda alrededor.','Escribe tu única prioridad de hoy antes de abrir redes.'],
+ ['Productividad','Bloques de enfoque','Trabajar 25–50 minutos sin interrupciones y luego descansar 5–10 rinde más que horas a medias. El cerebro necesita pausas para mantener la atención. Usa el temporizador de tus tareas.','Inicia el temporizador ▶︎ en tu tarea más importante por 25 minutos.'],
+ ['Dinero','Págate primero','Ahorrar lo que sobra casi nunca funciona, porque nunca sobra. Aparta tu ahorro apenas cobras, aunque sea poco. Empezar con 5% y subir de a poco es mejor que esperar a poder 20%.','Define qué monto vas a apartar el día que cobres.'],
+ ['Dinero','La regla de las 48 horas','Muchas compras son emoción del momento. Antes de comprar algo que no es esencial, espera 48 horas. Si después de dos días todavía lo quieres y te alcanza, decides con calma.','Anota algo que quieras comprar y revísalo en 2 días.'],
+ ['Dinero','Ataca una deuda a la vez','Pagar el mínimo en todas alarga todo. Paga el mínimo en todas y pon el extra en una sola: la de mayor interés ahorra más dinero; la más pequeña da motivación al cerrarse rápido. Elige y sé constante.','Revisa en Dinero cuál deuda vas a atacar primero.'],
+ ['Mente','Nombra la emoción','Ponerle nombre a lo que sientes —"estoy frustrada", "me sentí rechazada"— baja su intensidad y te devuelve el control. Antes de responder con enojo, nómbralo y respira.','Hoy, antes de reaccionar, di en tu mente qué estás sintiendo.'],
+ ['Mente','La pausa de 90 segundos','La ola fuerte de una emoción suele bajar en poco tiempo si no la alimentas con más pensamientos. Espera antes de escribir ese mensaje o tomar esa decisión. Decidir en calma es decidir mejor.','Si algo te enoja hoy, espera antes de responder.'],
+ ['Mente','Pedir disculpas es liderazgo','Reconocer un error no te hace débil: te hace confiable. Una disculpa simple —"me equivoqué, lo siento, haré esto distinto"— repara más que mil explicaciones.','Piensa si hay una conversación que puedes reparar esta semana.'],
+ ['Cuerpo','Fuerza antes que báscula','El peso sube y baja por agua y digestión; la fuerza y las medidas cuentan mejor tu progreso. Entrenar fuerza 3 veces por semana mejora postura, energía y forma.','Registra hoy una sesión de fuerza o 20 minutos de baile.'],
+ ['Cuerpo','Proteína en cada comida','Incluir proteína en cada comida ayuda a sentir saciedad y a cuidar tu músculo mientras bajas grasa. Huevo, pollo, pescado, granos o yogur natural son buenas opciones.','Revisa que tu próxima comida tenga una porción de proteína.'],
+ ['Descanso','Tu hora de dormir decide tu mañana','Levantarte temprano empieza la noche anterior. Mover la hora de dormir 15 minutos por semana es sostenible; cambiarla de golpe casi nunca dura.','Esta noche prepárate para dormir 15 minutos antes.'],
+ ['Imagen','Rutina simple, piel constante','La piel mejora con constancia, no con muchos productos. Limpieza, hidratante ligera y protector solar todos los días hacen más que una rutina larga que abandonas.','Pon tu protector solar junto al cepillo de dientes.'],
+ ['Liderazgo','Cumple pequeñas promesas','La confianza —la de otros y la tuya— se construye con promesas pequeñas cumplidas. Promete menos y cumple siempre: eso se nota.','Hoy promete solo lo que de verdad vas a cumplir.'],
+ ['Carrera','El dinero está en el seguimiento','La mayoría de ventas no se cierran en el primer contacto. Quien hace seguimiento ordenado gana a quien solo tiene buen discurso. Tu carisma abre puertas; el seguimiento las cierra.','Haz hoy 5 seguimientos y súmalos en Laboral.'],
+ ['Carrera','Escucha más de lo que hablas','En una negociación, la persona que hace buenas preguntas entiende qué valora el cliente. Pregunta, escucha y luego propone.','En tu próxima reunión, haz 3 preguntas antes de presentar.'],
+ ['Hogar','La regla del minuto','Si algo toma menos de un minuto —colgar la ropa, lavar un vaso—, hazlo ya. Pequeñas acciones evitan que el desorden se acumule.','Aplica la regla del minuto 5 veces hoy.'],
+ ['Estilo de vida','Agenda lo que te hace feliz','Cantar, bailar o salir con personas que suman no debería quedar para "cuando haya tiempo". Lo que se agenda, sucede.','Pon en Tareas un momento esta semana para cantar o bailar.']
+];
+let artOff=0;
+function inspCard(){const T=today(),n=ARTS.length,base=Math.floor(parse(T).getTime()/864e5);const i=((base+artOff)%n+n)%n;const [cat,ti,tx,ac]=ARTS[i];
+  const F=(S.frases||[]).filter(Boolean);const fr=F.length?F[((base+artOff)%F.length+F.length)%F.length]:'';
+  return `<div class="card insp"><div class="ihead"><span class="icat">✦ Inspiración del día · ${cat}</span><span class="inav"><button data-act="art" data-v="-1">‹</button><button data-act="art" data-v="1">›</button></span></div>
+   ${fr?`<div class="iquote">“${esc(fr)}”</div>`:''}<h3>${ti}</h3><p>${tx}</p><div class="iact">→ ${ac}</div></div>`}
+
 /* ===== Gastos fijos ===== */
 const fxDate=(M,day)=>{const[y,m]=M.split('-').map(Number);const last=new Date(y,m,0).getDate();return M+'-'+pad(Math.min(Math.max(1,+day||1),last))};
 const fxDone=(f,M)=>S.moves.some(x=>x.fixedId===f.id&&x.date&&x.date.slice(0,7)===M);
@@ -437,18 +478,23 @@ function fxCard(M){const L=S.fixed.filter(f=>f.on!==false);const tot=L.reduce((a
 function mentora(area){const T=today(),y=addDays(T,-1),L7=[...Array(7)].map((_,i)=>addDays(T,i-6)),P7=L7.slice(0,6),h=new Date().getHours();const out=[];
   const M=T.slice(0,7),mm=monthMoves(M),gas=mm.filter(x=>x.kind==='gasto').reduce((a,x)=>a+(+x.amount||0),0),ing=mm.filter(x=>x.kind==='ingreso').reduce((a,x)=>a+(+x.amount||0),0);
   const add=(pr,tag,txt,doit,good)=>out.push({pr,tag,txt,doit,good});
-  if(area==='personal'){
+  if(area==='salud'){
     const alc7=L7.filter(k=>D(k).alc==='si').length,std7=L7.reduce((a,k)=>a+stdDrinks(D(k)),0);
     const cita=Object.values(S.weeks).some(w=>w.cita)||S.tasks.some(t=>/cita/i.test(t.title)&&t.done);
     if(alc7>=4)add(1,'Salud',`Bebiste ${alc7} de los últimos 7 días (${std7.toFixed(1)} tragos estándar). Esto ya no es un tema de voluntad: es salud.`,cita?'Sigue las indicaciones médicas y registra cada día.':'Hoy: llama y agenda tu valoración médica. Es tu prioridad 1.');
-    else if(!cita)add(3,'Salud','Tu prioridad número 1 sigue siendo la valoración médica sobre el alcohol. ¿Ya la agendaste?','Crea la tarea en la pestaña Alcohol y ponle fecha esta semana.');
-    if(!D(y).alc&&!D(T).alc)add(2,'Honestidad','No registraste el alcohol de ayer. Lo que no mides, no lo puedes cambiar.','Pestaña Alcohol → día anterior → 30 segundos.');
+    else if(!cita)add(3,'Salud','Tu prioridad número 1 sigue siendo la valoración médica sobre el alcohol. ¿Ya la agendaste?','Usa el botón de abajo para crear la tarea y ponle fecha esta semana.');
+    if(!D(y).alc&&!D(T).alc)add(2,'Honestidad','No registraste el alcohol de ayer. Lo que no mides, no lo puedes cambiar.','Toca ‹ arriba para ir al día anterior: 30 segundos.');
+    if(alc7===0&&L7.filter(k=>D(k).alc==='no').length>=5)add(8,'Reconocimiento','Una semana sin consumo registrada. Eso merece reconocimiento, y seguimiento médico para sostenerlo.','',true);
+  }
+  if(area==='personal'){
+    const alc7=L7.filter(k=>D(k).alc==='si').length,std7=L7.reduce((a,k)=>a+stdDrinks(D(k)),0);
+    const cita=Object.values(S.weeks).some(w=>w.cita)||S.tasks.some(t=>/cita/i.test(t.title)&&t.done);
     const noMove=[0,1,2].every(i=>!D(addDays(T,-i-1)).h_move)&&!D(T).h_move;
     if(noMove&&Object.keys(S.days).length>=3)add(4,'Cuerpo','Llevas 3 días sin moverte. No necesitas un plan perfecto: necesitas 20 minutos hoy.','Pon tu canción favorita y baila 20 min. Cuenta.');
     const rd=L7.map(k=>num(D(k).redes)).filter(v=>v!=null);if(rd.length>=2){const av=rd.reduce((a,b)=>a+b,0)/rd.length;if(av>S.settings.redesMax)add(5,'Disciplina',`Promedias ${Math.round(av)} min al día en redes: ${Math.round(av-S.settings.redesMax)} min sobre tu límite. Ahí está tu hora de Glow Up.`,'Deja el teléfono fuera del cuarto esta noche.')}
     {const b=budget();if(b.hasIng&&b.libre<0)add(1,'Dinero',`Ya no te alcanza este mes: te faltan ${money(-b.libre)} para tus fijos y deudas.`,'Cero gastos no esenciales hasta tu próximo ingreso.');else if(b.hasIng&&b.pctComp>.5)add(2,'Deudas',`Fijos y cuotas se llevan el ${Math.round(b.pctComp*100)}% de tu ingreso. No es momento de deudas nuevas.`,'Arma un plan: paga primero la deuda de mayor interés.')}
     if(ing&&gas>ing)add(2,'Dinero',`Este mes gastaste ${money(gas)} y ganaste ${money(ing)}. No es momento de compras: es momento de cortar.`,'Revisa en Dinero tu categoría más alta y recórtala esta semana.');
-    const ocio=mm.filter(x=>x.kind==='gasto'&&/salida|alcohol/i.test(x.cat)).reduce((a,x)=>a+(+x.amount||0),0);if(gas>0&&ocio/gas>=.25)add(3,'Dinero',`El ${Math.round(ocio/gas*100)}% de tus gastos del mes se fue en salidas y alcohol.`,'Define un tope semanal para salidas y respétalo.');
+    const ocio=mm.filter(x=>x.kind==='gasto'&&/salida|alcohol/i.test(x.cat)).reduce((a,x)=>a+(+x.amount||0),0);if(gas>0&&ocio/gas>=.25)add(3,'Dinero',`El ${Math.round(ocio/gas*100)}% de tus gastos del mes se fue en salidas y ocio.`,'Define un tope semanal para salidas y respétalo.');
     if(!S.debts.length)add(4,'Dinero','Aún no registras tus deudas. No puedes pagar lo que no quieres ver.','Dinero → Agregar deuda, con saldo y cuota. 5 minutos.');
     const lastMv=S.moves.map(m=>m.date).sort().pop();if(S.moves.length&&lastMv<addDays(T,-3))add(5,'Dinero','Hace más de 3 días que no anotas un gasto. ¿De verdad no gastaste nada?','Anota hoy lo que recuerdes de estos días.');
     if(!D(T).prioridad&&h>=10)add(4,'Enfoque',`Son las ${h}:00 y no definiste tu prioridad. Sin prioridad, el día lo deciden otros.`,'Escríbela arriba: una sola cosa.');
@@ -457,7 +503,6 @@ function mentora(area){const T=today(),y=addDays(T,-1),L7=[...Array(7)].map((_,i
     {const pp=S.tasks.filter(t=>t.area==='personal'&&!t.done&&(t.postponed||0)>=3).sort((a,b)=>b.postponed-a.postponed)[0];if(pp)add(2,'Excusas',`Pospusiste "${esc(pp.title)}" ${pp.postponed} veces. Eso ya no es falta de tiempo: estás evitando algo.`,'Hazla hoy solo 10 minutos con el temporizador, o bórrala si ya no importa.')}
     const st=streak();if(st>=3)add(9,'Reconocimiento',`Racha de ${st} días seguidos. Eso es disciplina real, no motivación.`,'',true);
     if(habitPct(D(T))===1)add(8,'Reconocimiento','Cumpliste todos tus hábitos hoy. Así se ve una mujer que cumple lo que promete.','',true);
-    if(alc7===0&&L7.filter(k=>D(k).alc==='no').length>=5)add(8,'Reconocimiento','Una semana sin alcohol registrada. Eso merece reconocimiento, y seguimiento médico para sostenerlo.','',true);
   }else{
     const ovL=S.tasks.filter(t=>t.area==='laboral'&&isOver(t));
     if(ovL.length)add(1,'Clientes',`Tienes ${ovL.length} pendiente(s) vencido(s)${ovL[0].cliente?', empezando por '+ovL[0].cliente:''}. Un seguimiento hoy vale más que una propuesta perfecta mañana.`,'Cierra el más antiguo antes de las 11:00.');
@@ -470,13 +515,13 @@ function mentora(area){const T=today(),y=addDays(T,-1),L7=[...Array(7)].map((_,i
     if(!D(T).lfoco&&h>=9&&h<18)add(4,'Enfoque','No definiste tu foco laboral de hoy.','Una frase: qué cliente o qué cierre mueve tu mes.');
   }
   out.sort((a,b)=>a.pr-b.pr);const bad=out.filter(x=>!x.good).slice(0,2),good=out.filter(x=>x.good).slice(0,1);let L=[...bad,...good];
-  if(!L.length)L=[{tag:'Hoy',txt:QUOTES[parse(T).getDate()%QUOTES.length],doit:'',good:true}];
+  if(!L.length){if(area==='salud')return '';L=[{tag:'Hoy',txt:QUOTES[parse(T).getDate()%QUOTES.length],doit:'',good:true}]}
   return `<div class="card mentor"><div class="who">✦ Tu mentora dice</div>${L.map(m=>`<p class="msg ${m.good?'good':''}"><span class="tag">${m.tag}</span>${m.txt}${m.doit?`<span class="do">→ ${m.doit}</span>`:''}</p>`).join('')}</div>`}
 
 /* ===== PERSONAL ===== */
 function pHoy(){const T=today(),p='days|'+T+'|',d=D(T),hp=habitPct(d),st=streak();const q=QUOTES[parse(T).getDate()%QUOTES.length];
   const hab=habitsOn().map(h=>`<button class="hab ${d[h.id]?'on':''}" data-act="hab" data-id="${h.id}"><span class="ic">${h.ic}</span>${esc(h.name)}</button>`).join('');
-  return `${mentora('personal')}${avisos('personal')}
+  return `${inspCard()}${mentora('personal')}${avisos('personal')}
   <div class="card"><div class="hero">${ring(hp)}<div class="t"><b>${st?`🔥 Racha de ${st} día${st>1?'s':''}`:'Empieza tu racha hoy'}</b>${habitsOn().filter(h=>d[h.id]).length} de ${habitsOn().length} hábitos cumplidos</div></div></div>
   <div class="card"><h2>Mi única prioridad de hoy</h2>${inp(p+'prioridad','text','Lo que sí o sí se hace hoy')}</div>
   <div class="card"><h2>Hábitos <small>toca para marcar</small></h2><div class="habits">${hab}</div></div>
@@ -506,11 +551,11 @@ function pDinero(){const M=cur.month,L=monthMoves(M).sort((a,b)=>b.date.localeCo
   <div class="card"><h2>Deudas <small>total ${money(deuda)}</small></h2>${S.debts.map(x=>`<div class="mv" data-act="dbedit" data-id="${x.id}"><div>${esc(x.name)}<small>Cuota mensual ${money(+x.cuota||0)}${+x.cuota>0&&+x.saldo>0?` · ≈ ${Math.ceil(+x.saldo/+x.cuota)} meses para pagarla`:''}</small></div><div class="neg">${money(+x.saldo||0)}</div></div>`).join('')||'<div class="empty">Agrega cada deuda con su saldo y cuota.</div>'}
    <button class="full" style="margin-top:10px" data-act="dbnew">+ Agregar deuda</button>${cuotas?`<p class="note" style="margin-top:8px">Cuotas mensuales: ${money(cuotas)}${ing?` · ${Math.round(cuotas/ing*100)}% de tus ingresos del mes`:''}</p>`:''}</div>`}
 
-function pAlcohol(){const K=cur.day,p='days|'+K+'|',d=D(K),isT=K===today();
+function pAlcohol(){const K=cur.day,p='days|'+K+'|',d=D(K),isT=K===today();const mt=mentora('salud');
   const ds=[...Array(14)].map((_,i)=>addDays(today(),i-13));const r7=ds.slice(-7);
   const dias7=r7.filter(k=>D(k).alc==='si').length,std7=r7.reduce((a,k)=>a+stdDrinks(D(k)),0),sin=r7.filter(k=>D(k).alc==='no').length;
   const W='weeks|'+monday(today())+'|';
-  return `<div class="nav"><button data-go="-1">‹</button><b>${DOW[parse(K).getDay()]} ${fmt(K)}${isT?' · hoy':''}</b><button data-go="1" ${isT?'disabled style="opacity:.3"':''}>›</button></div>
+  return `${mt.includes('msg ')?mt.replace('Tu mentora dice','Solo para ti'):''}<div class="nav"><button data-go="-1">‹</button><b>${DOW[parse(K).getDay()]} ${fmt(K)}${isT?' · hoy':''}</b><button data-go="1" ${isT?'disabled style="opacity:.3"':''}>›</button></div>
   <div class="kpis"><div class="kpi"><div class="v">${dias7}/7</div><div class="l">Días con alcohol (7 días)</div></div><div class="kpi"><div class="v">${std7.toFixed(1)}</div><div class="l">Tragos estándar (7 días)</div></div></div>
   <div class="card"><h2>Registro del día</h2>
    <div class="chips" style="margin-bottom:6px">${[['no','No bebí'],['si','Sí bebí']].map(([v,l])=>`<button class="chip ${d.alc===v?'on':''}" data-act="alc" data-v="${v}">${l}</button>`).join('')}</div>
@@ -566,7 +611,7 @@ function vSemana(){const W=cur.week,p='weeks|'+W+'|',days=[...Array(7)].map((_,i
   const reg=days.filter(k=>hasData(D(k))),hab=reg.length?reg.reduce((a,k)=>a+habitPct(D(k)),0)/reg.length:0;
   const WQ=[['q1','¿Qué prometí y cumplí?'],['q2','¿Qué postergué y por qué?'],['q3','¿Qué obstáculos se repitieron?'],['q4','¿Qué resultados obtuve?'],['q5','¿Qué debo corregir o dejar?'],['q6','Mis 3 prioridades de la próxima semana']];
   return `${back('Semana')}<div class="nav"><button data-wk="-7">‹</button><b>${fmt(W)} – ${fmt(addDays(W,6))}</b><button data-wk="7">›</button></div>
-  <div class="kpis"><div class="kpi"><div class="v">${Math.round(hab*100)}%</div><div class="l">Hábitos (${reg.length}/7 días registrados)</div></div><div class="kpi"><div class="v">${days.filter(k=>D(k).alc==='si').length}</div><div class="l">Días con alcohol</div></div></div>
+  <div class="kpis"><div class="kpi"><div class="v">${Math.round(hab*100)}%</div><div class="l">Hábitos (${reg.length}/7 días registrados)</div></div><div class="kpi"><div class="v">${days.filter(k=>D(k).alc==='si').length}</div><div class="l">Días con consumo</div></div></div>
   <div class="card"><h2>Cuerpo</h2><div class="row"><div><label class="f">Peso (lb)</label>${inp(p+'peso','number')}</div><div><label class="f">Cintura (cm)</label>${inp(p+'cintura','number')}</div></div>
    <label class="f">Sesiones de fuerza</label>${inp(p+'fuerza','number','0')}<label class="f">Molestias / punzadas</label>${inp(p+'molestias','text','Si persisten o son intensas: valoración médica')}</div>
   <div class="card"><h2>Revisión</h2>${WQ.map(([k,l],i)=>`<label class="f">${i+1}) ${l}</label>${area(p+k)}`).join('')}<div class="tip" style="margin:10px 0 0">Una mala semana no es fracaso. Si no cumpliste lo actual, no agregues metas nuevas.</div></div>`}
@@ -578,7 +623,7 @@ function vTablero(){const n=cur.range,ds=[...Array(n)].map((_,i)=>addDays(today(
   const peso=Object.keys(S.weeks).sort().slice(-12).map(w=>[fmt(w).slice(0,5),num(S.weeks[w].peso)]);
   return `${back('Tablero')}<div class="chips" style="margin-bottom:12px">${[7,30,90].map(r=>`<button class="chip ${n===r?'on':''}" data-set="range" data-v="${r}">${r} días</button>`).join('')}</div>
   <div class="kpis"><div class="kpi"><div class="v">${reg}/${n}</div><div class="l">Días registrados</div></div><div class="kpi"><div class="v">${reg?Math.round(hab/reg*100):0}%</div><div class="l">Hábitos cumplidos</div></div>
-  <div class="kpi"><div class="v">${alc}</div><div class="l">Días con alcohol · ${std.toFixed(1)} tragos est.</div></div><div class="kpi"><div class="v">${sN?(slp/sN).toFixed(1):'—'} h</div><div class="l">Sueño promedio</div></div>
+  <div class="kpi"><div class="v">${alc}</div><div class="l">Días con consumo · ${std.toFixed(1)} tragos est.</div></div><div class="kpi"><div class="v">${sN?(slp/sN).toFixed(1):'—'} h</div><div class="l">Sueño promedio</div></div>
   <div class="kpi"><div class="v">${rN?Math.round(red/rN):'—'}</div><div class="l">Min/día en redes</div></div><div class="kpi"><div class="v">${money(gas)}</div><div class="l">Gastos registrados</div></div>
   <div class="kpi"><div class="v">${dn(pt)}</div><div class="l">Tareas personales hechas</div></div><div class="kpi"><div class="v">${dn(lt)} · ${seg}</div><div class="l">Pendientes laborales · seguimientos</div></div></div>
   <div class="card"><h2>Hábitos por día</h2>${bars(ds.slice(-14).map(k=>[parse(k).getDate(),Math.round(habitPct(D(k))*100)]),'#c97b63')}</div>
@@ -589,7 +634,7 @@ function editList(key,title,withIcon){const L=S[key];return `<div class="card"><
    `<div class="ed"><input type="text" data-k="${key}|${i}" value="${esc(it)}"><button class="danger" data-act="ldel" data-l="${key}" data-i="${i}">×</button></div>`).join('')}
    <button class="full" data-act="ladd" data-l="${key}">+ Agregar</button></div>`}
 
-const SUGG={'Salud':[['💧','Tomé 2 litros de agua'],['🥗','Proteína en cada comida'],['🍶','Registré el alcohol con honestidad'],['🚶‍♀️','Caminé 8.000 pasos']],
+const SUGG={'Salud':[['💧','Tomé 2 litros de agua'],['🥗','Proteína en cada comida'],['🍶','Registré mi consumo con honestidad'],['🚶‍♀️','Caminé 8.000 pasos']],
  'Belleza':[['🧴','Protector solar en la mañana'],['🧼','Me desmaquillé antes de dormir'],['💇‍♀️','Cuidé mi cabello y cuero cabelludo']],
  'Disciplina':[['🌙','En cama antes de las 23:00'],['📵','Sin celular 30 min antes de dormir'],['🧺','Ropa del día siguiente lista']],
  'Dinero':[['💸','Anoté mis gastos del día'],['🛑','Cero compras impulsivas']],
@@ -698,6 +743,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
   else if(ds.wk)cur.week=addDays(cur.week,+ds.wk);
   else if(ds.mo){const[y,m]=cur.month.split('-').map(Number);const d=new Date(y,m-1+(+ds.mo),1);cur.month=d.getFullYear()+'-'+pad(d.getMonth()+1)}
   else switch(ds.act){
+   case 'art':artOff+=+ds.v;break;
    case 'hab':{const[o]=getRef('days|'+today()+'|x');o[ds.id]=!o[ds.id];save();if(o[ds.id]&&habitPct(o)===1)toast('🔥 ¡Todos tus hábitos de hoy!');break}
    case 'alc':{const[o]=getRef('days|'+cur.day+'|alc');o.alc=ds.v;save();break}
    case 'seg':{const[o]=getRef('days|'+today()+'|seg');o.seg=Math.max(0,(num(o.seg)||0)+(+ds.v));save();break}
@@ -715,7 +761,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
    case 'tdel':if(confirm('¿Eliminar este pendiente?')){S.tasks=S.tasks.filter(t=>t.id!==draft.id);save();closeSheet()}else return;break;
    case 'tics':if(!draft.title){toast('Escribe primero el título');return}if(!draft.time){toast('Elige una hora para el aviso');return}
      icsOpen((draft.area==='laboral'?'💼 ':'✦ ')+draft.title+(draft.cliente?' · '+draft.cliente:''),draft.due||today(),draft.time,{diario:'FREQ=DAILY',semanal:'FREQ=WEEKLY',mensual:'FREQ=MONTHLY'}[draft.repeat],draft.notes);saveTask();return;
-   case 'quick':if(ds.v==='cita')newTask('personal',{title:'Agendar cita médica (valoración consumo de alcohol)',type:'Salud',prio:'alta'});return;
+   case 'quick':if(ds.v==='cita')newTask('personal',{title:'Agendar cita médica (valoración)',type:'Salud',prio:'alta'});return;
    case 'mvnew':addedNow=[];openSheet('move',{kind:ds.v,amount:'',cat:'',date:today(),note:''});return;
    case 'mvedit':{const m=S.moves.find(x=>x.id===ds.id);if(m)openSheet('move',structuredClone(m));return}
    case 'mvsave':if(!(+draft.amount>0)){toast('Escribe el monto');return}if(!draft.cat){toast('Elige una categoría');return}
@@ -767,7 +813,7 @@ function toast(t){const el=document.getElementById('toast');el.textContent=t;el.
 /* ===== Render ===== */
 function live(){const d=D(cur.tab==='alcohol'?cur.day:today());const sc=document.getElementById('sleepcalc');if(sc){const s=sleepHours(d);sc.textContent=s?`Dormiste ${s.toFixed(1)} h · meta: dormir ${S.settings.sleepGoal}, levantarte ${S.settings.wakeGoal}`:''}
   const ac=document.getElementById('alccalc');if(ac){const s=stdDrinks(d);ac.innerHTML=s?`≈ <b>${s.toFixed(1)} tragos estándar</b> (${(s*14).toFixed(0)} g de alcohol puro)`:''}}
-const TABS={personal:[['hoy','☀︎','Hoy'],['tareas','✓','Tareas'],['dinero','$','Dinero'],['alcohol','♡','Alcohol'],['mas','☰','Más']],laboral:[['lhoy','◉','Hoy'],['pend','☷','Pendientes'],['resumen','▦','Resumen'],['mas','☰','Más']]};
+const TABS={personal:[['hoy','☀︎','Hoy'],['tareas','✓','Tareas'],['dinero','$','Dinero'],['alcohol','♡','Salud'],['mas','☰','Más']],laboral:[['lhoy','◉','Hoy'],['pend','☷','Pendientes'],['resumen','▦','Resumen'],['mas','☰','Más']]};
 function ribbon(){const el=document.getElementById('ribbon');if(!el)return;const L=(S.frases||[]).filter(x=>x&&x.trim());if(!L.length){el.innerHTML='';return}
   const off=parse(today()).getDate()%L.length;const R=[...L.slice(off),...L.slice(0,off)];const t=R.map(f=>'✦ '+esc(f)).join(' &nbsp;&nbsp; ')+' &nbsp;&nbsp; ';
   if(el.dataset.t!==t){el.dataset.t=t;el.innerHTML=t+t;el.style.animationDuration=Math.max(40,R.join('').length*0.22)+'s'}}
